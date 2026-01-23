@@ -1,5 +1,4 @@
-// import { Link, useSearchParams, useNavigate } from 'react-router-dom'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Avatar from '@mui/material/Avatar'
@@ -10,7 +9,7 @@ import TrelloIcon from '~/assets/trello.svg?react'
 import CardActions from '@mui/material/CardActions'
 import TextField from '@mui/material/TextField'
 import Zoom from '@mui/material/Zoom'
-// import Alert from '@mui/material/Alert'
+import Alert from '@mui/material/Alert'
 import { useForm } from 'react-hook-form'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 
@@ -36,9 +35,9 @@ function LoginForm() {
     formState: { errors }
   } = useForm()
 
-  // let [searchParams] = new useSearchParams()
-  // const registeredEmail = searchParams.get('registeredEmail')
-  // const verifiedEmail = searchParams.get('verifiedEmail')
+  let [searchParams] = useSearchParams()
+  const registeredEmail = searchParams.get('registeredEmail')
+  const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
     const { email, password } = data
@@ -89,7 +88,6 @@ function LoginForm() {
               padding: '0 1em'
             }}
           >
-            {/*
             {verifiedEmail && (
               <Alert
                 severity="success"
@@ -124,7 +122,6 @@ function LoginForm() {
                 Please check and verify your account before logging in!
               </Alert>
             )}
-            */}
           </Box>
           <Box sx={{ padding: '0 1em 1em 1em' }}>
             <Box sx={{ marginTop: '1em' }}>

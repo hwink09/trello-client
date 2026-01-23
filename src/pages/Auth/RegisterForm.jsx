@@ -37,8 +37,7 @@ function RegisterForm() {
         pending: 'Registering...'
       })
       .then(() => {
-        //navigate(`/login?registeredEmail=${user.email}`)
-        navigate('/login')
+        navigate(`/login?registeredEmail=${email}`)
       })
   }
 
