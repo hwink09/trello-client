@@ -36,7 +36,7 @@ function LoginForm() {
   } = useForm()
 
   let [searchParams] = useSearchParams()
-  const registeredEmail = searchParams.get('registeredEmail')
+  // const registeredEmail = searchParams.get('registeredEmail')
   const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
@@ -106,6 +106,8 @@ function LoginForm() {
               </Alert>
             )}
 
+            {/* Email verification disabled */}
+            {/*
             {registeredEmail && (
               <Alert
                 severity="info"
@@ -122,6 +124,7 @@ function LoginForm() {
                 Please check and verify your account before logging in!
               </Alert>
             )}
+            */}
           </Box>
           <Box sx={{ padding: '0 1em 1em 1em' }}>
             <Box sx={{ marginTop: '1em' }}>
