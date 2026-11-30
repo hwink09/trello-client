@@ -39,7 +39,7 @@ function BoardBar({ board }) {
           theme.palette.mode === 'dark' ? '#34495e' : '#1976d2'
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center' }} gap={1}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Tooltip title={board?.description}>
           <Chip
             sx={MENU_STYLES}
@@ -74,7 +74,7 @@ function BoardBar({ board }) {
         />
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center' }} gap={1}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         {/* Xử lí mời thành viên vào Board */}
         <InviteBoardUser boardId={board._id} />
         {/* Xử lí hiển thị danh sách thành viên của Board */}

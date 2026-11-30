@@ -108,7 +108,9 @@ function Column({ column }) {
       //   'Phải nhập chữ hwinkdev thì mới được confirm =))',
       // confirmationKeyword: 'hwinkdev',
     })
-      .then(() => {
+      .then(({ confirmed }) => {
+        if (!confirmed) return
+
         // update cho chuẩn dữ liệu state board
         // Tương tụ đoạn xử lí chỗ hàm moveColumns nên không ảnh hưởng Redux Toolkit Immutability
         const newBoard = { ...board }
@@ -218,9 +220,7 @@ function Column({ column }) {
               open={open}
               onClose={handleClose}
               onClick={handleClose}
-              MenuListProps={{
-                'aria-labelledby': 'basic-column-dropdown'
-              }}
+              slotProps={{ list: { 'aria-labelledby': 'basic-column-dropdown' } }}
             >
               <MenuItem
                 onClick={toggleOpenNewCardForm}

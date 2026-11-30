@@ -1,4 +1,4 @@
-import { experimental_extendTheme as extendTheme } from '@mui/material/styles'
+import { createTheme } from '@mui/material/styles'
 
 const APP_BAR_HEIGHT = '58px'
 const BOARD_BAR_HEIGHT = '58px'
@@ -7,8 +7,9 @@ const COLUMN_HEADER_HEIGHT = '50px'
 const COLUMN_FOOTER_HEIGHT = '56px'
 
 // Create a theme instance
-const theme = extendTheme(
+const theme = createTheme(
   {
+    cssVariables: { colorSchemeSelector: '[data-mui-color-scheme="%s"]' },
     trello: {
       appBarHeight: APP_BAR_HEIGHT,
       boardBarHeight: BOARD_BAR_HEIGHT,

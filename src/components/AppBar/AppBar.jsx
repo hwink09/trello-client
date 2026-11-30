@@ -11,7 +11,7 @@ import Starred from './Menus/Starred'
 import Profiles from './Menus/Profiles'
 import Button from '@mui/material/Button'
 import Tooltip from '@mui/material/Tooltip'
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined'
 import LibraryAddIcon from '@mui/icons-material/LibraryAdd'
 import { Link } from 'react-router-dom'
 import Notifications from './Notifications/Notifications'
@@ -33,7 +33,7 @@ function AppBar() {
           theme.palette.mode === 'dark' ? '#3c2e50' : '#1565c0'
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center' }} gap={1}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Link to="/boards">
           <Tooltip title="Boards List">
             <AppsIcon sx={{ color: 'white', verticalAlign: 'middle' }} />
@@ -41,7 +41,7 @@ function AppBar() {
         </Link>
 
         <Link to="/">
-          <Box sx={{ display: 'flex', alignItems: 'center' }} gap={0.5}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <SvgIcon
               component={trelloLogo}
               fontSize="small"
@@ -61,7 +61,7 @@ function AppBar() {
           </Box>
         </Link>
 
-        <Box sx={{ display: { xs: 'none', md: 'flex' } }} gap={1}>
+        <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1 }}>
           <WorkSpaces />
           <Recent />
           <Starred />
@@ -80,7 +80,7 @@ function AppBar() {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center' }} gap={2}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         {/* Tìm kiếm nhanh một hoặc nhiều cái board  */}
         <AutoCompleteSearchBoard />
 

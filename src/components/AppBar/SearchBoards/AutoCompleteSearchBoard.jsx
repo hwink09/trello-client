@@ -96,19 +96,22 @@ function AutoCompleteSearchBoard() {
           {...params}
           label="Type to search..."
           size="small"
-          InputProps={{
-            ...params.InputProps,
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'white' }} />
-              </InputAdornment>
-            ),
-            endAdornment: (
-              <>
-                {loading ? <CircularProgress sx={{ color: 'white' }} size={20} /> : null}
-                {params.InputProps.endAdornment}
-              </>
-            )
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'white' }} />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <>
+                  {loading ? <CircularProgress sx={{ color: 'white' }} size={20} /> : null}
+                  {params.slotProps.input.endAdornment}
+                </>
+              )
+            }
           }}
           sx={{
             '& label': { color: 'white' },

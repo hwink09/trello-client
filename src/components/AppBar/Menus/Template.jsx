@@ -36,9 +36,7 @@ function Template() {
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        MenuListProps={{
-          'aria-labelledby': 'basic-button-template'
-        }}
+        slotProps={{ list: { 'aria-labelledby': 'basic-button-template' } }}
       >
         <MenuItem>
           <ListItemText inset>Single</ListItemText>

@@ -4,8 +4,7 @@ import Board from '~/pages/Boards/_id'
 import Boards from '~/pages/Boards'
 import NotFound from '~/pages/404/NotFound'
 import Auth from '~/pages/Auth/Auth'
-// Email verification disabled
-// import AccountVerification from '~/pages/Auth/AccountVerification'
+import AccountVerification from '~/pages/Auth/AccountVerification'
 import Settings from '~/pages/Settings/Settings'
 
 import { useSelector } from 'react-redux'
@@ -44,8 +43,7 @@ function App() {
       {/* Authentication */}
       <Route path="/login" element={<Auth />} />
       <Route path="/register" element={<Auth />} />
-      {/* Email verification disabled */}
-      {/* <Route path="/account/verification" element={<AccountVerification />} /> */}
+      <Route path="/account/verification" element={<AccountVerification />} />
 
       {/* 404 not found page */}
       <Route path="*" element={<NotFound />} />

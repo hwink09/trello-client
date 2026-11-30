@@ -35,7 +35,9 @@ function Profiles() {
       confirmationText: 'Confirm',
       cancellationText: 'Cancel'
     })
-      .then(() => {
+      .then(({ confirmed }) => {
+        if (!confirmed) return
+
         dispatch(logoutUserAPI())
       })
       .catch(() => {})

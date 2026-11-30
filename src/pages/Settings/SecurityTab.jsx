@@ -43,7 +43,9 @@ function SecurityTab() {
       confirmationText: 'Confirm',
       cancellationText: 'Cancel'
     })
-      .then(() => {
+      .then(({ confirmed }) => {
+        if (!confirmed) return
+
         const { current_password, new_password } = data
 
         // Gọi API...
@@ -104,12 +106,14 @@ function SecurityTab() {
                 label="Current Password"
                 type="password"
                 variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PasswordIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PasswordIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
                 {...register('current_password', {
                   required: FIELD_REQUIRED_MESSAGE,
@@ -129,12 +133,14 @@ function SecurityTab() {
                 label="New Password"
                 type="password"
                 variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
                 {...register('new_password', {
                   required: FIELD_REQUIRED_MESSAGE,
@@ -154,12 +160,14 @@ function SecurityTab() {
                 label="New Password Confirmation"
                 type="password"
                 variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockResetIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockResetIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
                 {...register('new_password_confirmation', {
                   validate: (value) => {

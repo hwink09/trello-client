@@ -13,7 +13,7 @@ import { notificationsReducer } from './notifications/notificationsSlice'
 
 import { combineReducers } from 'redux'
 import { persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage' // defaults to localStorage for web
+import storage from 'redux-persist/es/storage' // defaults to localStorage for web
 
 // Cấu hình persist
 const rootPersistConfig = {

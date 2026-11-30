@@ -146,12 +146,14 @@ function AccountTab() {
                 label="Your Email"
                 type="text"
                 variant="filled"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <MailIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <MailIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
               />
             </Box>
@@ -164,12 +166,14 @@ function AccountTab() {
                 label="Your Username"
                 type="text"
                 variant="filled"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <AccountBoxIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <AccountBoxIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
               />
             </Box>
@@ -180,12 +184,14 @@ function AccountTab() {
                 label="Your Display Name"
                 type="text"
                 variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <AssignmentIndIcon fontSize="small" />
-                    </InputAdornment>
-                  )
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <AssignmentIndIcon fontSize="small" />
+                      </InputAdornment>
+                    )
+                  }
                 }}
                 {...register('displayName', {
                   required: FIELD_REQUIRED_MESSAGE

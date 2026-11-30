@@ -1,13 +1,12 @@
-import ReactDOM from 'react-dom/client'
+import { createRoot } from 'react-dom/client'
 import App from '~/App.jsx'
 
 import CssBaseline from '@mui/material/CssBaseline'
 import GlobalStyles from '@mui/material/GlobalStyles'
-import { Experimental_CssVarsProvider as CssVarsProvider } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import theme from '~/theme'
 
 import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
 
 // Cấu hình MUI Dialog
 import { ConfirmProvider } from 'material-ui-confirm'
@@ -28,12 +27,12 @@ const persistor = persistStore(store)
 import { injectStore } from '~/utils/authorizeAxios'
 injectStore(store)
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')).render(
 
   <Provider store={store}>
     <PersistGate persistor={persistor}>
       <BrowserRouter basename="/">
-        <CssVarsProvider theme={theme}>
+        <ThemeProvider theme={theme} forceThemeRerender>
           <ConfirmProvider
             defaultOptions={{
               allowClose: false,
@@ -57,7 +56,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <App />
             <ToastContainer position="bottom-right" theme="colored" />
           </ConfirmProvider>
-        </CssVarsProvider>
+        </ThemeProvider>
       </BrowserRouter>
     </PersistGate>
   </Provider>

@@ -65,6 +65,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
           <Box data-color-mode={mode}>
             <MDEditor.Markdown
               source={cardDescription}
+              rehypePlugins={[rehypeSanitize]}
               style={{
                 whiteSpace: 'pre-wrap',
                 padding: cardDescription ? '10px' : '0px',

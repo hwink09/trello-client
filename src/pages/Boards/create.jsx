@@ -136,12 +136,14 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
                     label="Title"
                     type="text"
                     variant="outlined"
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <AbcIcon fontSize="small" />
-                        </InputAdornment>
-                      )
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <AbcIcon fontSize="small" />
+                          </InputAdornment>
+                        )
+                      }
                     }}
                     {...register('title', {
                       required: FIELD_REQUIRED_MESSAGE,
@@ -166,12 +168,14 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
                     type="text"
                     variant="outlined"
                     multiline
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <DescriptionOutlinedIcon fontSize="small" />
-                        </InputAdornment>
-                      )
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <DescriptionOutlinedIcon fontSize="small" />
+                          </InputAdornment>
+                        )
+                      }
                     }}
                     {...register('description', {
                       required: FIELD_REQUIRED_MESSAGE,

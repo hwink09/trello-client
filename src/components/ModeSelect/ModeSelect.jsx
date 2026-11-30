@@ -32,7 +32,7 @@ function ModeSelect() {
       <Select
         labelId='lable-select-dark-light-mode'
         id='lable-select-dark-light-mode'
-        value={mode}
+        value={mode ?? ''}
         label='Age'
         onChange={handleChange}
         sx={{

@@ -1,14 +1,12 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react-swc'
+import react from '@vitejs/plugin-react'
+import { fileURLToPath, URL } from 'node:url'
 import svgr from 'vite-plugin-svgr'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  define: {
-    'process.env': process.env
-  },
   plugins: [react(), svgr()],
   resolve: {
-    alias: [{ find: '~', replacement: '/src' }]
+    alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) }
   }
 })

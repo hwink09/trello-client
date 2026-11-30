@@ -87,15 +87,12 @@ export const registerUserAPI = async (data) => {
     data
   )
 
-  // Email verification disabled - accounts are active immediately
-  toast.success('Registration successful! You can now log in.', {
+  toast.success('Registration successful! Check your email to verify your account.', {
     theme: 'colored'
   })
   return res.data
 }
 
-// Email verification disabled
-/*
 export const verifyUserAPI = async (data) => {
   const res = await authorizeAxiosInstance.put(
     `${API_ROOT}/v1/users/verify`,
@@ -107,7 +104,6 @@ export const verifyUserAPI = async (data) => {
   )
   return res.data
 }
-*/
 
 export const refreshTokenAPI = async () => {
   const res = await authorizeAxiosInstance.get(
