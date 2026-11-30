@@ -21,9 +21,9 @@ function Template() {
     <div>
       <Button
         sx={{ color: 'white' }}
-        id='basic-button-template'
+        id="basic-button-template"
         aria-controls={open ? 'basic-menu-template' : undefined}
-        aria-haspopup='true'
+        aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
         endIcon={<ExpandMore />}
@@ -32,7 +32,7 @@ function Template() {
       </Button>
 
       <Menu
-        id='basic-menu-template'
+        id="basic-menu-template"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}

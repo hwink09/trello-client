@@ -16,7 +16,7 @@ function InviteBoardUser({ boardId }) {
   /**
    * Xử lý Popover để ẩn hoặc hiện một popup nhỏ, tương tự docs để tham khảo ở đây:
    * https://mui.com/material-ui/react-popover/
-  */
+   */
   const [anchorPopoverElement, setAnchorPopoverElement] = useState(null)
   const isOpenPopover = Boolean(anchorPopoverElement)
   const popoverId = isOpenPopover ? 'invite-board-user-popover' : undefined
@@ -25,12 +25,17 @@ function InviteBoardUser({ boardId }) {
     else setAnchorPopoverElement(null)
   }
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm()
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm()
   const submitInviteUserToBoard = (data) => {
     const { inviteeEmail } = data
 
     // Gọi API mời user vào board
-    inviteUserToBoardAPI({ inviteeEmail, boardId }).then(invitation => {
+    inviteUserToBoardAPI({ inviteeEmail, boardId }).then((invitation) => {
       // Clear thẻ input sử dụng react-hook-form bằng setValue và đóng popover
       setValue('inviteeEmail', null)
       setAnchorPopoverElement(null)
@@ -64,7 +69,9 @@ function InviteBoardUser({ boardId }) {
       >
         <form onSubmit={handleSubmit(submitInviteUserToBoard)} style={{ width: '320px' }}>
           <Box sx={{ p: '15px 20px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="span" sx={{ fontWeight: 'bold', fontSize: '16px' }}>Invite User To This Board!</Typography>
+            <Typography variant="span" sx={{ fontWeight: 'bold', fontSize: '16px' }}>
+              Invite User To This Board!
+            </Typography>
             <Box>
               <TextField
                 autoFocus
@@ -74,7 +81,7 @@ function InviteBoardUser({ boardId }) {
                 variant="outlined"
                 {...register('inviteeEmail', {
                   required: FIELD_REQUIRED_MESSAGE,
-                  pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE }
+                  pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE },
                 })}
                 error={!!errors['inviteeEmail']}
               />

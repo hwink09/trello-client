@@ -24,7 +24,7 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
       {boardUsers.map((user, index) => {
         if (index < limit) {
           return (
-            <Tooltip title={user?.displayName} key={index}>
+            <Tooltip title={user?.displayName} key={user?._id}>
               <Avatar
                 sx={{ width: 34, height: 34, cursor: 'pointer' }}
                 alt={user?.displayName}
@@ -36,7 +36,7 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
       })}
 
       {/* Nếu số lượng users nhiều hơn limit thì hiện thêm +number */}
-      {boardUsers.length > limit &&
+      {boardUsers.length > limit && (
         <Tooltip title="Show more">
           <Box
             aria-describedby={popoverId}
@@ -52,13 +52,13 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
               fontWeight: '500',
               borderRadius: '50%',
               color: 'white',
-              backgroundColor: '#a4b0be'
+              backgroundColor: '#a4b0be',
             }}
           >
             +{boardUsers.length - limit}
           </Box>
         </Tooltip>
-      }
+      )}
 
       {/* Khi Click vào +number ở trên thì sẽ mở popover hiện toàn bộ users, sẽ không limit nữa */}
       <Popover
@@ -69,15 +69,15 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
         <Box sx={{ p: 2, maxWidth: '235px', display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          {boardUsers.map((user, index) =>
-            <Tooltip title={user?.displayName} key={index}>
+          {boardUsers.map((user) => (
+            <Tooltip title={user?.displayName} key={user?._id}>
               <Avatar
                 sx={{ width: 34, height: 34, cursor: 'pointer' }}
                 alt={user?.displayName}
                 src={user?.avatar}
               />
             </Tooltip>
-          )}
+          ))}
         </Box>
       </Popover>
     </Box>

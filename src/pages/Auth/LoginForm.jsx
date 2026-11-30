@@ -18,7 +18,7 @@ import {
   PASSWORD_RULE,
   FIELD_REQUIRED_MESSAGE,
   PASSWORD_RULE_MESSAGE,
-  EMAIL_RULE_MESSAGE
+  EMAIL_RULE_MESSAGE,
 } from '~/utils/validators'
 
 import { useDispatch } from 'react-redux'
@@ -32,7 +32,7 @@ function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
   } = useForm()
 
   let [searchParams] = useSearchParams()
@@ -43,7 +43,7 @@ function LoginForm() {
     const { email, password } = data
     toast
       .promise(dispatch(loginUserAPI({ email, password })), {
-        pending: 'Logging in...'
+        pending: 'Logging in...',
       })
       .then((res) => {
         if (!res.error) navigate('/')
@@ -59,7 +59,7 @@ function LoginForm() {
               margin: '1em',
               display: 'flex',
               justifyContent: 'center',
-              gap: 1
+              gap: 1,
             }}
           >
             <Avatar sx={{ bgcolor: 'primary.main' }}>
@@ -74,7 +74,7 @@ function LoginForm() {
               marginTop: '1em',
               display: 'flex',
               justifyContent: 'center',
-              color: (theme) => theme.palette.grey[500]
+              color: (theme) => theme.palette.grey[500],
             }}
           >
             Author: Hwinkdev
@@ -85,14 +85,11 @@ function LoginForm() {
               display: 'flex',
               justifyContent: 'center',
               flexDirection: 'column',
-              padding: '0 1em'
+              padding: '0 1em',
             }}
           >
             {verifiedEmail && (
-              <Alert
-                severity="success"
-                sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}
-              >
+              <Alert severity="success" sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}>
                 Your email&nbsp;
                 <Typography
                   variant="span"
@@ -140,8 +137,8 @@ function LoginForm() {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: EMAIL_RULE,
-                    message: EMAIL_RULE_MESSAGE
-                  }
+                    message: EMAIL_RULE_MESSAGE,
+                  },
                 })}
               />
               <FieldErrorAlert errors={errors} fieldName={'email'} />
@@ -158,8 +155,8 @@ function LoginForm() {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
-                  }
+                    message: PASSWORD_RULE_MESSAGE,
+                  },
                 })}
               />
               <FieldErrorAlert errors={errors} fieldName={'password'} />
@@ -180,9 +177,7 @@ function LoginForm() {
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>Don&apos;t have an account? Sign up now.</Typography>
             <Link to="/register" style={{ textDecoration: 'none' }}>
-              <Typography
-                sx={{ color: 'primary.main', '&:hover': { color: '#ffbb39' } }}
-              >
+              <Typography sx={{ color: 'primary.main', '&:hover': { color: '#ffbb39' } }}>
                 Create account!
               </Typography>
             </Link>

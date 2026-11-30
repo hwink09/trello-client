@@ -32,13 +32,12 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   padding: '12px 16px',
   borderRadius: '8px',
   '&:hover': {
-    backgroundColor:
-      theme.palette.mode === 'dark' ? '#33485D' : theme.palette.grey[300]
+    backgroundColor: theme.palette.mode === 'dark' ? '#33485D' : theme.palette.grey[300],
   },
   '&.active': {
     color: theme.palette.mode === 'dark' ? '#90caf9' : '#0c66e4',
-    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#e9f2ff'
-  }
+    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#e9f2ff',
+  },
 }))
 
 function Boards() {
@@ -134,9 +133,7 @@ function Boards() {
                     <Card sx={{ width: '250px' }}>
                       {/* Ý tưởng mở rộng về sau làm ảnh Cover cho board nhé */}
                       {/* <CardMedia component="img" height="100" image="https://picsum.photos/100" /> */}
-                      <Box
-                        sx={{ height: '50px', backgroundColor: randomColor() }}
-                      ></Box>
+                      <Box sx={{ height: '50px', backgroundColor: randomColor() }}></Box>
 
                       <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
                         <Typography gutterBottom variant="h6" component="div">
@@ -148,7 +145,7 @@ function Boards() {
                           sx={{
                             overflow: 'hidden',
                             whiteSpace: 'nowrap',
-                            textOverflow: 'ellipsis'
+                            textOverflow: 'ellipsis',
                           }}
                         >
                           {b?.description}
@@ -162,7 +159,7 @@ function Boards() {
                             alignItems: 'center',
                             justifyContent: 'flex-end',
                             color: 'primary.main',
-                            '&:hover': { color: 'primary.light' }
+                            '&:hover': { color: 'primary.light' },
                           }}
                         >
                           Go to board <ArrowRightIcon fontSize="small" />
@@ -182,7 +179,7 @@ function Boards() {
                   pr: 5,
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'flex-end'
+                  justifyContent: 'flex-end',
                 }}
               >
                 <Pagination
@@ -198,9 +195,7 @@ function Boards() {
                   renderItem={(item) => (
                     <PaginationItem
                       component={Link}
-                      to={`/boards${
-                        item.page === DEFAULT_PAGE ? '' : `?page=${item.page}`
-                      }`}
+                      to={`/boards${item.page === DEFAULT_PAGE ? '' : `?page=${item.page}`}`}
                       {...item}
                     />
                   )}

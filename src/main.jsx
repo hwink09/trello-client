@@ -28,7 +28,6 @@ import { injectStore } from '~/utils/authorizeAxios'
 injectStore(store)
 
 createRoot(document.getElementById('root')).render(
-
   <Provider store={store}>
     <PersistGate persistor={persistor}>
       <BrowserRouter basename="/">
@@ -41,15 +40,15 @@ createRoot(document.getElementById('root')).render(
               cancellationButtonProps: { color: 'inherit' },
               confirmationButtonProps: {
                 color: 'secondary',
-                variant: 'outlined'
-              }
+                variant: 'outlined',
+              },
             }}
           >
             <GlobalStyles
               styles={{
                 a: {
-                  textDecoration: 'none'
-                }
+                  textDecoration: 'none',
+                },
               }}
             />
             <CssBaseline />
@@ -59,6 +58,5 @@ createRoot(document.getElementById('root')).render(
         </ThemeProvider>
       </BrowserRouter>
     </PersistGate>
-  </Provider>
-
+  </Provider>,
 )

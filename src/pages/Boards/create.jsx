@@ -28,19 +28,18 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   padding: '12px 16px',
   borderRadius: '8px',
   '&:hover': {
-    backgroundColor:
-      theme.palette.mode === 'dark' ? '#33485D' : theme.palette.grey[300]
+    backgroundColor: theme.palette.mode === 'dark' ? '#33485D' : theme.palette.grey[300],
   },
   '&.active': {
     color: theme.palette.mode === 'dark' ? '#90caf9' : '#0c66e4',
-    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#e9f2ff'
-  }
+    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#e9f2ff',
+  },
 }))
 
 // BOARD_TYPES tương tự bên model phía Back-end (nếu cần dùng nhiều nơi thì hãy đưa ra file constants, không thì cứ để ở đây)
 const BOARD_TYPES = {
   PUBLIC: 'public',
-  PRIVATE: 'private'
+  PRIVATE: 'private',
 }
 
 /**
@@ -53,7 +52,7 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
     register,
     handleSubmit,
     reset,
-    formState: { errors }
+    formState: { errors },
   } = useForm()
 
   const [isOpen, setIsOpen] = useState(false)
@@ -99,8 +98,7 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
             border: 'none',
             outline: 0,
             padding: '20px 30px',
-            backgroundColor: (theme) =>
-              theme.palette.mode === 'dark' ? '#1A2027' : 'white'
+            backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : 'white'),
           }}
         >
           <Box
@@ -108,7 +106,7 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
               position: 'absolute',
               top: '10px',
               right: '10px',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             <CancelIcon
@@ -117,10 +115,7 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
               onClick={handleCloseModal}
             />
           </Box>
-          <Box
-            id="modal-modal-title"
-            sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-          >
+          <Box id="modal-modal-title" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <LibraryAddIcon />
             <Typography variant="h6" component="h2">
               {' '}
@@ -142,19 +137,19 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
                           <InputAdornment position="start">
                             <AbcIcon fontSize="small" />
                           </InputAdornment>
-                        )
-                      }
+                        ),
+                      },
                     }}
                     {...register('title', {
                       required: FIELD_REQUIRED_MESSAGE,
                       minLength: {
                         value: 3,
-                        message: 'Min Length is 3 characters'
+                        message: 'Min Length is 3 characters',
                       },
                       maxLength: {
                         value: 50,
-                        message: 'Max Length is 50 characters'
-                      }
+                        message: 'Max Length is 50 characters',
+                      },
                     })}
                     error={!!errors['title']}
                   />
@@ -174,19 +169,19 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
                           <InputAdornment position="start">
                             <DescriptionOutlinedIcon fontSize="small" />
                           </InputAdornment>
-                        )
-                      }
+                        ),
+                      },
                     }}
                     {...register('description', {
                       required: FIELD_REQUIRED_MESSAGE,
                       minLength: {
                         value: 3,
-                        message: 'Min Length is 3 characters'
+                        message: 'Min Length is 3 characters',
                       },
                       maxLength: {
                         value: 255,
-                        message: 'Max Length is 255 characters'
-                      }
+                        message: 'Max Length is 255 characters',
+                      },
                     })}
                     error={!!errors['description']}
                   />

@@ -24,15 +24,15 @@ function AccountTab() {
 
   // Những thông tin của user để init vào form (key tương ứng với register phía dưới Field)
   const initialGeneralForm = {
-    displayName: currentUser?.displayName
+    displayName: currentUser?.displayName,
   }
   // Sử dụng defaultValues để set giá trị mặc định cho các field cần thiết
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
   } = useForm({
-    defaultValues: initialGeneralForm
+    defaultValues: initialGeneralForm,
   })
 
   const submitChangeGeneralInformation = (data) => {
@@ -42,7 +42,7 @@ function AccountTab() {
     // Gọi API...
     toast
       .promise(dispatch(updateUserAPI({ displayName })), {
-        pending: 'Updating...'
+        pending: 'Updating...',
       })
       .then((res) => {
         if (!res.error) {
@@ -71,7 +71,7 @@ function AccountTab() {
 
     toast
       .promise(dispatch(updateUserAPI(reqData)), {
-        pending: 'Updating...'
+        pending: 'Updating...',
       })
       .then((res) => {
         if (!res.error) {
@@ -89,7 +89,7 @@ function AccountTab() {
         height: '100%',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
       }}
     >
       <Box
@@ -99,7 +99,7 @@ function AccountTab() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 3
+          gap: 3,
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -123,9 +123,7 @@ function AccountTab() {
           </Box>
           <Box>
             <Typography variant="h6">{currentUser?.displayName}</Typography>
-            <Typography sx={{ color: 'grey' }}>
-              @{currentUser?.username}
-            </Typography>
+            <Typography sx={{ color: 'grey' }}>@{currentUser?.username}</Typography>
           </Box>
         </Box>
 
@@ -135,7 +133,7 @@ function AccountTab() {
               width: '400px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 2
+              gap: 2,
             }}
           >
             <Box>
@@ -152,8 +150,8 @@ function AccountTab() {
                       <InputAdornment position="start">
                         <MailIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
               />
             </Box>
@@ -172,8 +170,8 @@ function AccountTab() {
                       <InputAdornment position="start">
                         <AccountBoxIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
               />
             </Box>
@@ -190,11 +188,11 @@ function AccountTab() {
                       <InputAdornment position="start">
                         <AssignmentIndIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
                 {...register('displayName', {
-                  required: FIELD_REQUIRED_MESSAGE
+                  required: FIELD_REQUIRED_MESSAGE,
                 })}
                 error={!!errors['displayName']}
               />

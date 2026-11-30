@@ -1,12 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import svgr from 'vite-plugin-svgr'
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react(), svgr()],
-  resolve: {
-    alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) }
+export default defineConfig(({ mode, isPreview }) => {
+  if (!isPreview) {
+    const envDir = fileURLToPath(new URL('.', import.meta.url))
+    const { VITE_API_URL } = loadEnv(mode, envDir, 'VITE_API_URL')
+
+    if (!VITE_API_URL?.trim()) {
+      throw new Error('VITE_API_URL is required. See .env.example and the README for setup.')
+    }
+  }
+
+  return {
+    plugins: [react(), svgr()],
+    resolve: {
+      alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
   }
 })

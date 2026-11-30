@@ -4,7 +4,6 @@ import { activeCardReducer } from './activeCard/activeCardSlice'
 import { userReducer } from './user/userSlice'
 import { notificationsReducer } from './notifications/notificationsSlice'
 
-
 /**
  * Cấu hình redux-persist
  * https://www.npmjs.com/package/redux-persist
@@ -19,7 +18,7 @@ import storage from 'redux-persist/es/storage' // defaults to localStorage for w
 const rootPersistConfig = {
   key: 'root',
   storage: storage,
-  whitelist: ['user'] // các slice dữ liệu DƯỢC PHÉP duy trì qua mỗi lần f5 web
+  whitelist: ['user'], // các slice dữ liệu DƯỢC PHÉP duy trì qua mỗi lần f5 web
   // blacklist: ['user'] // các slice dữ liệu KHÔNG ĐƯỢC PHÉP duy trì qua mỗi lần f5 web
 }
 
@@ -28,7 +27,7 @@ const reducers = combineReducers({
   activeBoard: activeBoardReducer,
   activeCard: activeCardReducer,
   user: userReducer,
-  notifications: notificationsReducer
+  notifications: notificationsReducer,
 })
 
 // Thực hiện persist reducer
@@ -36,11 +35,8 @@ const persistedReducer = persistReducer(rootPersistConfig, reducers)
 
 export const store = configureStore({
   reducer: persistedReducer,
-  devTools:
-    window.__REDUX_DEVTOOLS_EXTENSION__ &&
-    window.__REDUX_DEVTOOLS_EXTENSION__(),
+  devTools: window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__(),
   // Fix warning error when implement redux-persist
   // https://stackoverflow.com/a/63244831
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({ serializableCheck: false })
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false }),
 })

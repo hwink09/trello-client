@@ -21,7 +21,7 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
       const commentToAdd = {
         userAvatar: currentUser?.avatar,
         userDisplayName: currentUser?.displayName,
-        content: event.target.value.trim()
+        content: event.target.value.trim(),
       }
       // Gọi lên ở component cha để xử lí
       onAddCardComment(commentToAdd).then(() => {
@@ -29,6 +29,9 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
       })
     }
   }
+
+  // Embedded comments have no server-generated ID.
+  const commentKeyCounts = new Map()
 
   return (
     <Box sx={{ mt: 2 }}>
@@ -50,42 +53,55 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
       </Box>
 
       {/* Hiển thị danh sách các comments */}
-      {cardComments.length === 0 &&
-        <Typography sx={{ pl: '45px', fontSize: '14px', fontWeight: '500', color: '#b1b1b1' }}>No activity found!</Typography>
-      }
-      {cardComments.map((comment, index) =>
-        <Box sx={{ display: 'flex', gap: 1, width: '100%', mb: 1.5 }} key={index}>
-          <Tooltip title={comment?.userDisplayName}>
-            <Avatar
-              sx={{ width: 36, height: 36, cursor: 'pointer' }}
-              alt={comment?.userDisplayName}
-              src={comment?.userAvatar}
-            />
-          </Tooltip>
-          <Box sx={{ width: 'inherit' }}>
-            <Typography variant="span" sx={{ fontWeight: 'bold', mr: 1 }}>
-              {comment?.userDisplayName}
-            </Typography>
+      {cardComments.length === 0 && (
+        <Typography sx={{ pl: '45px', fontSize: '14px', fontWeight: '500', color: '#b1b1b1' }}>
+          No activity found!
+        </Typography>
+      )}
+      {cardComments.map((comment) => {
+        const key = JSON.stringify([comment?.commentedAt, comment?.userId, comment?.content])
+        const occurrence = commentKeyCounts.get(key) ?? 0
+        commentKeyCounts.set(key, occurrence + 1)
 
-            <Typography variant="span" sx={{ fontSize: '12px' }}>
-              {moment(comment?.commentedAt).format('llll')}
-            </Typography>
+        return (
+          <Box
+            sx={{ display: 'flex', gap: 1, width: '100%', mb: 1.5 }}
+            key={`${key}:${occurrence}`}
+          >
+            <Tooltip title={comment?.userDisplayName}>
+              <Avatar
+                sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                alt={comment?.userDisplayName}
+                src={comment?.userAvatar}
+              />
+            </Tooltip>
+            <Box sx={{ width: 'inherit' }}>
+              <Typography variant="span" sx={{ fontWeight: 'bold', mr: 1 }}>
+                {comment?.userDisplayName}
+              </Typography>
 
-            <Box sx={{
-              display: 'block',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? '#33485D' : 'white',
-              p: '8px 12px',
-              mt: '4px',
-              border: '0.5px solid rgba(0, 0, 0, 0.2)',
-              borderRadius: '4px',
-              wordBreak: 'break-word',
-              boxShadow: '0 0 1px rgba(0, 0, 0, 0.2)'
-            }}>
-              {comment?.content}
+              <Typography variant="span" sx={{ fontSize: '12px' }}>
+                {moment(comment?.commentedAt).format('llll')}
+              </Typography>
+
+              <Box
+                sx={{
+                  display: 'block',
+                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#33485D' : 'white'),
+                  p: '8px 12px',
+                  mt: '4px',
+                  border: '0.5px solid rgba(0, 0, 0, 0.2)',
+                  borderRadius: '4px',
+                  wordBreak: 'break-word',
+                  boxShadow: '0 0 1px rgba(0, 0, 0, 0.2)',
+                }}
+              >
+                {comment?.content}
+              </Box>
             </Box>
           </Box>
-        </Box>
-      )}
+        )
+      })}
     </Box>
   )
 }

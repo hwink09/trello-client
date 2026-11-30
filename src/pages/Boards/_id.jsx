@@ -6,7 +6,11 @@ import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import BoardBar from './BoardBar/BoardBar'
 import BoxContent from './BoardContent/BoardContent'
 import { updateBoardDetailsAPI, updateColumnDetailsAPI, moveCardToDifferentColumnAPI } from '~/apis'
-import { fetchBoardDetailsAPI, updateCurrentActiveBoard, selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import {
+  fetchBoardDetailsAPI,
+  updateCurrentActiveBoard,
+  selectCurrentActiveBoard,
+} from '~/redux/activeBoard/activeBoardSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 import ActiveCard from '~/components/Modal/ActiveCard/ActiveCard'
@@ -39,7 +43,7 @@ function Board() {
 
     // Gọi api update Board
     updateBoardDetailsAPI(newBoard._id, {
-      columnOrderIds: newBoard.columnOrderIds
+      columnOrderIds: newBoard.columnOrderIds,
     })
   }
 
@@ -47,18 +51,12 @@ function Board() {
    * Khi di chuyển card trong cùng column:
    * chỉ cần gọi API để cập nhật mảng cardOrderIds của column chứa nó
    * */
-  const moveCardInTheSameColumn = (
-    dndOrderedCard,
-    dndOrderedCardIds,
-    columnId
-  ) => {
+  const moveCardInTheSameColumn = (dndOrderedCard, dndOrderedCardIds, columnId) => {
     // update cho chuẩn dữ liệu state board
     // Cannot assign to read only property 'card' of object
     // Trường họp Immutability ở đây đụng tới giá trị cards đang được coi là read only - (nested object - can thiệp sâu dữ liệu)
     const newBoard = cloneDeep(board)
-    const columnToUpdate = newBoard.columns.find(
-      (column) => column._id === columnId
-    )
+    const columnToUpdate = newBoard.columns.find((column) => column._id === columnId)
     if (columnToUpdate) {
       columnToUpdate.cards = dndOrderedCard
       columnToUpdate.cardOrderIds = dndOrderedCardIds
@@ -80,7 +78,7 @@ function Board() {
     currentCardId,
     prevColumnId,
     nextColumnId,
-    dndOrderedColumns
+    dndOrderedColumns,
   ) => {
     // update cho chuẩn dữ liệu state board
     const dndOrderedColumnsIds = dndOrderedColumns?.map((c) => c._id)
@@ -91,9 +89,7 @@ function Board() {
     dispatch(updateCurrentActiveBoard(newBoard))
 
     // Gọi API xử lí phía BE
-    let prevCardOrderIds = dndOrderedColumns.find(
-      (c) => c._id === prevColumnId
-    )?.cardOrderIds
+    let prevCardOrderIds = dndOrderedColumns.find((c) => c._id === prevColumnId)?.cardOrderIds
     // Xử lí vấn đề khi kéo card cuối cùng ra khỏi column, column rỗng sẽ có placeholder-card, cần xóa nó đi trước khi gửi cho BE
     if (prevCardOrderIds[0]?.includes('placeholder-card')) prevCardOrderIds = []
 
@@ -102,8 +98,7 @@ function Board() {
       prevColumnId,
       prevCardOrderIds,
       nextColumnId,
-      nextCardOrderIds: dndOrderedColumns.find((c) => c._id === nextColumnId)
-        ?.cardOrderIds
+      nextCardOrderIds: dndOrderedColumns.find((c) => c._id === nextColumnId)?.cardOrderIds,
     })
   }
 

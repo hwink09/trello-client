@@ -5,46 +5,32 @@ import { toast } from 'react-toastify'
 
 // Khơi tạo giá trị của một cái Slice trong Redux
 const initialState = {
-  currentUser: null
+  currentUser: null,
 }
 
 // Các hành động gọi API (bất đồng bộ) và cập nhật dữ liệu vào Redux, dùng Middleware createAsyncThunk đi kèm với extraReducers
 // https://redux-toolkit.js.org/api/createAsyncThunk
-export const loginUserAPI = createAsyncThunk(
-  'user/loginUserAPI',
-  async (data) => {
-    const res = await authorizeAxiosInstance.post(
-      `${API_ROOT}/v1/users/login`,
-      data
-    )
-    // axios sẽ trả kết quả về qua property của nó là data
-    return res.data
-  }
-)
+export const loginUserAPI = createAsyncThunk('user/loginUserAPI', async (data) => {
+  const res = await authorizeAxiosInstance.post(`${API_ROOT}/v1/users/login`, data)
+  // axios sẽ trả kết quả về qua property của nó là data
+  return res.data
+})
 
 export const logoutUserAPI = createAsyncThunk(
   'user/logoutUserAPI',
   async (showSuccessMessage = true) => {
-    const res = await authorizeAxiosInstance.delete(
-      `${API_ROOT}/v1/users/logout`
-    )
+    const res = await authorizeAxiosInstance.delete(`${API_ROOT}/v1/users/logout`)
     if (showSuccessMessage) {
       toast.success('Logout successfully!')
     }
     return res.data
-  }
+  },
 )
 
-export const updateUserAPI = createAsyncThunk(
-  'user/updateUserAPI',
-  async (data) => {
-    const res = await authorizeAxiosInstance.put(
-      `${API_ROOT}/v1/users/update`,
-      data
-    )
-    return res.data
-  }
-)
+export const updateUserAPI = createAsyncThunk('user/updateUserAPI', async (data) => {
+  const res = await authorizeAxiosInstance.put(`${API_ROOT}/v1/users/update`, data)
+  return res.data
+})
 
 // Khởi tạo một cái Slice trong kho lưu trữ - Redux Store
 export const userSlice = createSlice({
@@ -63,7 +49,7 @@ export const userSlice = createSlice({
     builder.addCase(updateUserAPI.fulfilled, (state, action) => {
       state.currentUser = action.payload
     })
-  }
+  },
 })
 
 // Actions: Là nơi dành cho các Components bên dưới gọi bằng dispatch() tới nó để cặp nhật lại dữ liệu thông qua reducer(chạy đồng bộ)

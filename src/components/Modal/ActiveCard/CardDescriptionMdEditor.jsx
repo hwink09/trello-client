@@ -28,8 +28,8 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
 
   return (
     <Box sx={{ mt: -4 }}>
-      {markdownEditMode
-        ? <Box sx={{ mt: 5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {markdownEditMode ? (
+        <Box sx={{ mt: 5, display: 'flex', flexDirection: 'column', gap: 1 }}>
           <Box data-color-mode={mode}>
             <MDEditor
               value={cardDescription}
@@ -37,7 +37,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
               previewOptions={{ rehypePlugins: [[rehypeSanitize]] }} // https://www.npmjs.com/package/@uiw/react-md-editor#security
               height={400}
               preview="edit" // Có 3 giá trị để set tùy nhu cầu ['edit', 'live', 'preview']
-            // hideToolbar={true}
+              // hideToolbar={true}
             />
           </Box>
           <Button
@@ -47,11 +47,13 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
             type="button"
             variant="contained"
             size="small"
-            color="info">
+            color="info"
+          >
             Save
           </Button>
         </Box>
-        : <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      ) : (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Button
             sx={{ alignSelf: 'flex-end' }}
             onClick={() => setMarkdownEditMode(true)}
@@ -59,7 +61,8 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
             variant="contained"
             color="info"
             size="small"
-            startIcon={<EditNoteIcon />}>
+            startIcon={<EditNoteIcon />}
+          >
             Edit
           </Button>
           <Box data-color-mode={mode}>
@@ -70,12 +73,12 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
                 whiteSpace: 'pre-wrap',
                 padding: cardDescription ? '10px' : '0px',
                 border: cardDescription ? '0.5px solid rgba(0, 0, 0, 0.2)' : 'none',
-                borderRadius: '8px'
+                borderRadius: '8px',
               }}
             />
           </Box>
         </Box>
-      }
+      )}
     </Box>
   )
 }

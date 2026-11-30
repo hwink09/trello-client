@@ -26,9 +26,9 @@ function WorkSpaces() {
     <Box>
       <Button
         sx={{ color: 'white' }}
-        id='basic-button-workspaces'
+        id="basic-button-workspaces"
         aria-controls={open ? 'basic-menu-workspaces' : undefined}
-        aria-haspopup='true'
+        aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
         endIcon={<ExpandMore />}
@@ -37,7 +37,7 @@ function WorkSpaces() {
       </Button>
 
       <Menu
-        id='basic-menu-workspaces'
+        id="basic-menu-workspaces"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
@@ -45,30 +45,30 @@ function WorkSpaces() {
       >
         <MenuItem>
           <ListItemIcon>
-            <ContentCut fontSize='small' />
+            <ContentCut fontSize="small" />
           </ListItemIcon>
           <ListItemText>Cut</ListItemText>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             ⌘X
           </Typography>
         </MenuItem>
 
         <MenuItem>
           <ListItemIcon>
-            <ContentCopy fontSize='small' />
+            <ContentCopy fontSize="small" />
           </ListItemIcon>
           <ListItemText>Copy</ListItemText>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             ⌘C
           </Typography>
         </MenuItem>
 
         <MenuItem>
           <ListItemIcon>
-            <ContentPaste fontSize='small' />
+            <ContentPaste fontSize="small" />
           </ListItemIcon>
           <ListItemText>Paste</ListItemText>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             ⌘V
           </Typography>
         </MenuItem>
@@ -77,7 +77,7 @@ function WorkSpaces() {
 
         <MenuItem>
           <ListItemIcon>
-            <Cloud fontSize='small' />
+            <Cloud fontSize="small" />
           </ListItemIcon>
           <ListItemText>Web Clipboard</ListItemText>
         </MenuItem>

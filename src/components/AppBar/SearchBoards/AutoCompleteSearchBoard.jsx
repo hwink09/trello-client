@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -23,11 +22,6 @@ function AutoCompleteSearchBoard() {
   // Sẽ hiện loading khi bắt đầu gọi api fetch boards
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    // Khi đóng cái phần list kết quả lại thì đồng thời clear cho boards về null
-    if (!open) { setBoards(null) }
-  }, [open])
-
   // Xử lý việc nhận data nhập vào từ input sau đó gọi API để lấy kết quả về (cần cho vào useDebounceFn như bên dưới)
   const handleInputSearchChange = (event) => {
     const searchValue = event.target?.value
@@ -40,7 +34,7 @@ function AutoCompleteSearchBoard() {
     // Gọi API...
     setLoading(true)
     fetchBoardsAPI(searchPath)
-      .then(res => {
+      .then((res) => {
         setBoards(res.boards || [])
       })
       .finally(() => {
@@ -68,8 +62,13 @@ function AutoCompleteSearchBoard() {
 
       // Cụm này để handle việc đóng mở phần kết quả tìm kiếm
       open={open}
-      onOpen={() => { setOpen(true) }}
-      onClose={() => { setOpen(false) }}
+      onOpen={() => {
+        setOpen(true)
+      }}
+      onClose={() => {
+        setOpen(false)
+        setBoards(null)
+      }}
 
       // getOptionLabel: để thằng Autocomplete nó lấy title của board và hiển thị ra
       getOptionLabel={(board) => board.title}
@@ -110,8 +109,8 @@ function AutoCompleteSearchBoard() {
                   {loading ? <CircularProgress sx={{ color: 'white' }} size={20} /> : null}
                   {params.slotProps.input.endAdornment}
                 </>
-              )
-            }
+              ),
+            },
           }}
           sx={{
             '& label': { color: 'white' },
@@ -120,9 +119,9 @@ function AutoCompleteSearchBoard() {
             '& .MuiOutlinedInput-root': {
               '& fieldset': { borderColor: 'white' },
               '&:hover fieldset': { borderColor: 'white' },
-              '&.Mui-focused fieldset': { borderColor: 'white' }
+              '&.Mui-focused fieldset': { borderColor: 'white' },
             },
-            '.MuiSvgIcon-root': { color: 'white' }
+            '.MuiSvgIcon-root': { color: 'white' },
           }}
         />
       )}

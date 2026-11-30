@@ -37,7 +37,7 @@ import {
   clearAndHideCurrentActiveCard,
   selectCurrentActiveCard,
   updateCurrentActiveCard,
-  selectIsShowModalActiveCard
+  selectIsShowModalActiveCard,
 } from '~/redux/activeCard/activeCardSlice'
 import { updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { updateCardDetailsAPI } from '~/apis'
@@ -60,9 +60,9 @@ const SidebarItem = styled(Box)(({ theme }) => ({
     backgroundColor: theme.palette.mode === 'dark' ? '#33485D' : theme.palette.grey[300],
     '&.active': {
       color: theme.palette.mode === 'dark' ? '#000000de' : '#0c66e4',
-      backgroundColor: theme.palette.mode === 'dark' ? '#90caf9' : '#e9f2ff'
-    }
-  }
+      backgroundColor: theme.palette.mode === 'dark' ? '#90caf9' : '#e9f2ff',
+    },
+  },
 }))
 
 /**
@@ -117,8 +117,8 @@ function ActiveCard() {
     reqData.append('cardCover', event.target?.files[0])
 
     toast.promise(
-      callAPIUpdateCard(reqData).finally(() => event.target.value = ''),
-      { pending: 'Updating...' }
+      callAPIUpdateCard(reqData).finally(() => (event.target.value = '')),
+      { pending: 'Updating...' },
     )
   }
 
@@ -127,53 +127,66 @@ function ActiveCard() {
       disableScrollLock
       open={isShowModalActiveCard}
       onClose={handleCloseModal} // Sử dụng onClose trong trường hợp muốn đóng Modal bằng nút ESC hoặc click ra ngoài Modal
-      sx={{ overflowY: 'auto' }}>
-      <Box sx={{
-        position: 'relative',
-        width: 900,
-        maxWidth: 900,
-        bgcolor: 'white',
-        boxShadow: 24,
-        borderRadius: '8px',
-        border: 'none',
-        outline: 0,
-        padding: '40px 20px 20px',
-        margin: '50px auto',
-        backgroundColor: (theme) => theme.palette.mode === 'dark' ? '#1A2027' : '#fff'
-      }}>
-        <Box sx={{
-          position: 'absolute',
-          top: '12px',
-          right: '10px',
-          cursor: 'pointer'
-        }}>
-          <CancelIcon color="error" sx={{ '&:hover': { color: 'error.light' } }} onClick={handleCloseModal} />
-        </Box>
-
-        {activeCard?.cover && <Box sx={{ mb: 4 }}>
-          <img
-            style={{ width: '100%', height: '320px', borderRadius: '6px', objectFit: 'cover' }}
-            src={activeCard?.cover}
-            alt="card-cover"
+      sx={{ overflowY: 'auto' }}
+    >
+      <Box
+        sx={{
+          position: 'relative',
+          width: 900,
+          maxWidth: 900,
+          bgcolor: 'white',
+          boxShadow: 24,
+          borderRadius: '8px',
+          border: 'none',
+          outline: 0,
+          padding: '40px 20px 20px',
+          margin: '50px auto',
+          backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : '#fff'),
+        }}
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '12px',
+            right: '10px',
+            cursor: 'pointer',
+          }}
+        >
+          <CancelIcon
+            color="error"
+            sx={{ '&:hover': { color: 'error.light' } }}
+            onClick={handleCloseModal}
           />
         </Box>
-        }
+
+        {activeCard?.cover && (
+          <Box sx={{ mb: 4 }}>
+            <img
+              style={{ width: '100%', height: '320px', borderRadius: '6px', objectFit: 'cover' }}
+              src={activeCard?.cover}
+              alt="card-cover"
+            />
+          </Box>
+        )}
 
         <Box sx={{ mb: 1, mt: -3, pr: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CreditCardIcon />
 
           {/* Feature 01: Xử lý tiêu đề của Card */}
           <ToggleFocusInput
-            inputFontSize='22px'
+            inputFontSize="22px"
             value={activeCard?.title}
-            onChangedValue={onUpdateCardTitle} />
+            onChangedValue={onUpdateCardTitle}
+          />
         </Box>
 
         <Grid container spacing={2} sx={{ mb: 3 }}>
           {/* Left side */}
           <Grid size={{ xs: 12, sm: 9 }}>
             <Box sx={{ mb: 3 }}>
-              <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>Members</Typography>
+              <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+                Members
+              </Typography>
 
               {/* Feature 02: Xử lý các thành viên của Card */}
               <CardUserGroup
@@ -185,7 +198,9 @@ function ActiveCard() {
             <Box sx={{ mb: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <SubjectRoundedIcon />
-                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>Description</Typography>
+                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>
+                  Description
+                </Typography>
               </Box>
 
               {/* Feature 03: Xử lý mô tả của Card */}
@@ -198,7 +213,9 @@ function ActiveCard() {
             <Box sx={{ mb: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <DvrOutlinedIcon />
-                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>Activity</Typography>
+                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>
+                  Activity
+                </Typography>
               </Box>
 
               {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
@@ -211,23 +228,27 @@ function ActiveCard() {
 
           {/* Right side */}
           <Grid size={{ xs: 12, sm: 3 }}>
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>Add To Card</Typography>
+            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+              Add To Card
+            </Typography>
             <Stack direction="column" spacing={1}>
               {/* Feature 05: Xử lý hành động bản thân user tự join vào card */}
               {/* Nếu user đăng nhập hiện tại chưa thuộc mảng memberIds của card thì mới hiện nút Join */}
               {/* Khi click vào nút Join thì luôn là hành động ADD */}
-              {!activeCard?.memberIds?.includes(currentUser._id) &&
+              {!activeCard?.memberIds?.includes(currentUser._id) && (
                 <SidebarItem
-                  onClick={() => onUpdateCardMembers({
-                    userId: currentUser._id,
-                    action: CARD_MEMBERS_ACTION.ADD
-                  })}
+                  onClick={() =>
+                    onUpdateCardMembers({
+                      userId: currentUser._id,
+                      action: CARD_MEMBERS_ACTION.ADD,
+                    })
+                  }
                   className="active"
                 >
                   <PersonOutlineOutlinedIcon fontSize="small" />
                   Join
                 </SidebarItem>
-              }
+              )}
 
               {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
               <SidebarItem className="active" component="label">
@@ -236,31 +257,74 @@ function ActiveCard() {
                 <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
               </SidebarItem>
 
-              <SidebarItem><AttachFileOutlinedIcon fontSize="small" />Attachment</SidebarItem>
-              <SidebarItem><LocalOfferOutlinedIcon fontSize="small" />Labels</SidebarItem>
-              <SidebarItem><TaskAltOutlinedIcon fontSize="small" />Checklist</SidebarItem>
-              <SidebarItem><WatchLaterOutlinedIcon fontSize="small" />Dates</SidebarItem>
-              <SidebarItem><AutoFixHighOutlinedIcon fontSize="small" />Custom Fields</SidebarItem>
+              <SidebarItem>
+                <AttachFileOutlinedIcon fontSize="small" />
+                Attachment
+              </SidebarItem>
+              <SidebarItem>
+                <LocalOfferOutlinedIcon fontSize="small" />
+                Labels
+              </SidebarItem>
+              <SidebarItem>
+                <TaskAltOutlinedIcon fontSize="small" />
+                Checklist
+              </SidebarItem>
+              <SidebarItem>
+                <WatchLaterOutlinedIcon fontSize="small" />
+                Dates
+              </SidebarItem>
+              <SidebarItem>
+                <AutoFixHighOutlinedIcon fontSize="small" />
+                Custom Fields
+              </SidebarItem>
             </Stack>
 
             <Divider sx={{ my: 2 }} />
 
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>Power-Ups</Typography>
+            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+              Power-Ups
+            </Typography>
             <Stack direction="column" spacing={1}>
-              <SidebarItem><AspectRatioOutlinedIcon fontSize="small" />Card Size</SidebarItem>
-              <SidebarItem><AddToDriveOutlinedIcon fontSize="small" />Google Drive</SidebarItem>
-              <SidebarItem><AddOutlinedIcon fontSize="small" />Add Power-Ups</SidebarItem>
+              <SidebarItem>
+                <AspectRatioOutlinedIcon fontSize="small" />
+                Card Size
+              </SidebarItem>
+              <SidebarItem>
+                <AddToDriveOutlinedIcon fontSize="small" />
+                Google Drive
+              </SidebarItem>
+              <SidebarItem>
+                <AddOutlinedIcon fontSize="small" />
+                Add Power-Ups
+              </SidebarItem>
             </Stack>
 
             <Divider sx={{ my: 2 }} />
 
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>Actions</Typography>
+            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+              Actions
+            </Typography>
             <Stack direction="column" spacing={1}>
-              <SidebarItem><ArrowForwardOutlinedIcon fontSize="small" />Move</SidebarItem>
-              <SidebarItem><ContentCopyOutlinedIcon fontSize="small" />Copy</SidebarItem>
-              <SidebarItem><AutoAwesomeOutlinedIcon fontSize="small" />Make Template</SidebarItem>
-              <SidebarItem><ArchiveOutlinedIcon fontSize="small" />Archive</SidebarItem>
-              <SidebarItem><ShareOutlinedIcon fontSize="small" />Share</SidebarItem>
+              <SidebarItem>
+                <ArrowForwardOutlinedIcon fontSize="small" />
+                Move
+              </SidebarItem>
+              <SidebarItem>
+                <ContentCopyOutlinedIcon fontSize="small" />
+                Copy
+              </SidebarItem>
+              <SidebarItem>
+                <AutoAwesomeOutlinedIcon fontSize="small" />
+                Make Template
+              </SidebarItem>
+              <SidebarItem>
+                <ArchiveOutlinedIcon fontSize="small" />
+                Archive
+              </SidebarItem>
+              <SidebarItem>
+                <ShareOutlinedIcon fontSize="small" />
+                Share
+              </SidebarItem>
             </Stack>
           </Grid>
         </Grid>

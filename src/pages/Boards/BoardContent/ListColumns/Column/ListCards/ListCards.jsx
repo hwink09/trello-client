@@ -4,10 +4,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 function ListCards({ cards }) {
   return (
-    <SortableContext
-      items={cards?.map(c => c._id)}
-      strategy={verticalListSortingStrategy}
-    >
+    <SortableContext items={cards?.map((c) => c._id)} strategy={verticalListSortingStrategy}>
       <Box
         sx={{
           p: '0 5px 5px 5px',
@@ -25,11 +22,11 @@ function ListCards({ cards }) {
               ${theme.trello.columnFooterHeight}
               )`,
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: '#ced0da'
+            backgroundColor: '#ced0da',
           },
           '&::-webkit-scrollbar-thumb:hover': {
-            backgroundColor: '#bfc2cf'
-          }
+            backgroundColor: '#bfc2cf',
+          },
         }}
       >
         {cards?.map((card) => (

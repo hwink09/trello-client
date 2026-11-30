@@ -33,7 +33,7 @@ function Profiles() {
     confirmLogout({
       title: 'Log out of your account',
       confirmationText: 'Confirm',
-      cancellationText: 'Cancel'
+      cancellationText: 'Cancel',
     })
       .then(({ confirmed }) => {
         if (!confirmed) return
@@ -54,11 +54,7 @@ function Profiles() {
           aria-haspopup="true"
           aria-expanded={open ? 'true' : undefined}
         >
-          <Avatar
-            sx={{ width: 32, height: 32 }}
-            alt="Hwink"
-            src={currentUser?.avatar}
-          />
+          <Avatar sx={{ width: 32, height: 32 }} alt="Hwink" src={currentUser?.avatar} />
         </IconButton>
       </Tooltip>
 
@@ -79,7 +75,7 @@ function Profiles() {
                 width: 32,
                 height: 32,
                 ml: -0.5,
-                mr: 1
+                mr: 1,
               },
               '&::before': {
                 content: '""',
@@ -91,10 +87,10 @@ function Profiles() {
                 height: 10,
                 bgcolor: 'background.paper',
                 transform: 'translateY(-50%) rotate(45deg)',
-                zIndex: 0
-              }
-            }
-          }
+                zIndex: 0,
+              },
+            },
+          },
         }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
@@ -102,14 +98,10 @@ function Profiles() {
         <Link to="/settings/account" style={{ color: 'inherit' }}>
           <MenuItem
             sx={{
-              '&:hover': { color: 'success.light' }
+              '&:hover': { color: 'success.light' },
             }}
           >
-            <Avatar
-              src={currentUser?.avatar}
-              sx={{ width: 28, height: 28, mr: 2 }}
-            />{' '}
-            Profile
+            <Avatar src={currentUser?.avatar} sx={{ width: 28, height: 28, mr: 2 }} /> Profile
           </MenuItem>
         </Link>
 
@@ -134,8 +126,8 @@ function Profiles() {
           sx={{
             '&:hover': {
               color: 'warning.dark',
-              '& .logout-icon': { color: 'warning.dark' }
-            }
+              '& .logout-icon': { color: 'warning.dark' },
+            },
           }}
         >
           <ListItemIcon>

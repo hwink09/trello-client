@@ -24,16 +24,9 @@ function Card({ card }) {
     dispatch(showModalActiveCard())
   }
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card._id,
-    data: { ...card }
+    data: { ...card },
   })
 
   const dndKitCardStyles = {
@@ -43,14 +36,10 @@ function Card({ card }) {
     transform: CSS.Translate.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : undefined,
-    border: isDragging ? '1px solid #2ecc71' : undefined
+    border: isDragging ? '1px solid #2ecc71' : undefined,
   }
   const shouldShowCardAction = () => {
-    return (
-      !!card?.memberIds?.length ||
-      !!card?.comments?.length ||
-      !!card?.attachments?.length
-    )
+    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length
   }
 
   return (
@@ -66,7 +55,7 @@ function Card({ card }) {
         overflow: 'unset',
         display: card?.FE_PlaceholderCard ? 'none' : 'block',
         border: '1px solid transparent',
-        '&hover': { borderColor: (theme) => theme.palette.primary.main }
+        '&hover': { borderColor: (theme) => theme.palette.primary.main },
         // overflow: card?.FE_PlaceholderCard ? 'hidden' : 'unset',
         // height: card?.FE_PlaceholderCard ? '0px' : 'unset',
       }}
@@ -78,19 +67,19 @@ function Card({ card }) {
       {shouldShowCardAction() && (
         <CardActions sx={{ p: '0 4px 8px 4px' }}>
           {!!card?.memberIds?.length && (
-            <Button size='small' startIcon={<GroupIcon />}>
+            <Button size="small" startIcon={<GroupIcon />}>
               {card?.memberIds?.length}
             </Button>
           )}
 
           {!!card?.comments?.length && (
-            <Button size='small' startIcon={<CommentIcon />}>
+            <Button size="small" startIcon={<CommentIcon />}>
               {card?.comments?.length}
             </Button>
           )}
 
           {!!card?.attachments?.length && (
-            <Button size='small' startIcon={<AttachmentIcon />}>
+            <Button size="small" startIcon={<AttachmentIcon />}>
               {card?.attachments?.length}
             </Button>
           )}

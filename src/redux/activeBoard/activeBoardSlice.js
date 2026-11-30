@@ -7,7 +7,7 @@ import { generatePlaceholderCard } from '~/utils/formatters'
 
 // Khơi tạo giá trị của một cái Slice trong Redux
 const initialState = {
-  currentActiveBoard: null
+  currentActiveBoard: null,
 }
 
 // Các hành động gọi API (bất đồng bộ) và cập nhật dữ liệu vào Redux, dùng Middleware createAsyncThunk đi kèm với extraReducers
@@ -18,7 +18,7 @@ export const fetchBoardDetailsAPI = createAsyncThunk(
     const res = await authorizeAxiosInstance.get(`${API_ROOT}/v1/boards/${boardId}`)
     // axios sẽ trả kết quả về qua property của nó là data
     return res.data
-  }
+  },
 )
 
 // Khởi tạo một cái Slice trong kho lưu trữ - Redux Store
@@ -44,19 +44,20 @@ export const activeBoardSlice = createSlice({
       const incommingCard = action.payload
 
       // Tìm dần từ board -> columns -> cards
-      const column = state.currentActiveBoard.columns.find(col => col._id === incommingCard.columnId)
+      const column = state.currentActiveBoard.columns.find(
+        (col) => col._id === incommingCard.columnId,
+      )
       if (column) {
-        const card = column.cards.find(c => c._id === incommingCard._id)
+        const card = column.cards.find((c) => c._id === incommingCard._id)
         if (card) {
           // card.title = incommingCard.title
           // card['title'] = incommingCard['title']
-          Object.keys(incommingCard).forEach(key => {
+          Object.keys(incommingCard).forEach((key) => {
             card[key] = incommingCard[key]
           })
         }
-
       }
-    }
+    },
   },
   // ExtraReducers: Nơi xử lý dữ liệu bất đồng bộ
   extraReducers: (builder) => {
@@ -83,7 +84,7 @@ export const activeBoardSlice = createSlice({
       // Update lại dữ liệu của currentActiveBoard
       state.currentActiveBoard = board
     })
-  }
+  },
 })
 
 // Actions: Là nơi dành cho các Components bên dưới gọi bằng dispatch() tới nó để cặp nhật lại dữ liệu thông qua reducer(chạy đồng bộ)

@@ -16,7 +16,7 @@ export const generatePlaceholderCard = (column) => {
     _id: `${column._id}-placeholder-card`,
     boardId: column.boardId,
     columnId: column._id,
-    FE_PlaceholderCard: true
+    FE_PlaceholderCard: true,
   }
 }
 
@@ -38,4 +38,3 @@ export const interceptorLoadingElements = (calling) => {
     }
   }
 }
-

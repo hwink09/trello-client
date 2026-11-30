@@ -16,7 +16,7 @@ import {
   PASSWORD_RULE,
   FIELD_REQUIRED_MESSAGE,
   PASSWORD_RULE_MESSAGE,
-  EMAIL_RULE_MESSAGE
+  EMAIL_RULE_MESSAGE,
 } from '~/utils/validators'
 import { registerUserAPI } from '~/apis'
 import { toast } from 'react-toastify'
@@ -26,7 +26,7 @@ function RegisterForm() {
     register,
     handleSubmit,
     formState: { errors },
-    watch
+    getValues,
   } = useForm()
   const navigate = useNavigate()
 
@@ -34,7 +34,7 @@ function RegisterForm() {
     const { email, password } = data
     toast
       .promise(registerUserAPI({ email, password }), {
-        pending: 'Registering...'
+        pending: 'Registering...',
       })
       .then(() => {
         navigate(`/login?registeredEmail=${email}`)
@@ -50,7 +50,7 @@ function RegisterForm() {
               margin: '1em',
               display: 'flex',
               justifyContent: 'center',
-              gap: 1
+              gap: 1,
             }}
           >
             <Avatar sx={{ bgcolor: 'primary.main' }}>
@@ -65,7 +65,7 @@ function RegisterForm() {
               marginTop: '1em',
               display: 'flex',
               justifyContent: 'center',
-              color: (theme) => theme.palette.grey[500]
+              color: (theme) => theme.palette.grey[500],
             }}
           >
             Author: HwinkDev
@@ -84,8 +84,8 @@ function RegisterForm() {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: EMAIL_RULE,
-                    message: EMAIL_RULE_MESSAGE
-                  }
+                    message: EMAIL_RULE_MESSAGE,
+                  },
                 })}
               />
               <FieldErrorAlert errors={errors} fieldName={'email'} />
@@ -102,8 +102,8 @@ function RegisterForm() {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
-                  }
+                    message: PASSWORD_RULE_MESSAGE,
+                  },
                 })}
               />
               <FieldErrorAlert errors={errors} fieldName={'password'} />
@@ -118,15 +118,12 @@ function RegisterForm() {
                 error={!!errors['password_confirmation']}
                 {...register('password_confirmation', {
                   validate: (value) => {
-                    if (value === watch('password')) return true
+                    if (value === getValues('password')) return true
                     return 'Password confirmation does not match!'
-                  }
+                  },
                 })}
               />
-              <FieldErrorAlert
-                errors={errors}
-                fieldName={'password_confirmation'}
-              />
+              <FieldErrorAlert errors={errors} fieldName={'password_confirmation'} />
             </Box>
           </Box>
 
@@ -145,9 +142,7 @@ function RegisterForm() {
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>Already have an account?</Typography>
             <Link to="/login" style={{ textDecoration: 'none' }}>
-              <Typography
-                sx={{ color: 'primary.main', '&:hover': { color: '#ffbb39' } }}
-              >
+              <Typography sx={{ color: 'primary.main', '&:hover': { color: '#ffbb39' } }}>
                 Log in!
               </Typography>
             </Link>

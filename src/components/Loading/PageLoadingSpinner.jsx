@@ -11,7 +11,7 @@ function PageLoadingSpinner({ caption }) {
         justifyContent: 'center',
         gap: 2,
         width: '100vw',
-        height: '100vh'
+        height: '100vh',
       }}
     >
       <CircularProgress />

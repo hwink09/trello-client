@@ -12,7 +12,7 @@ import SecurityTab from './SecurityTab'
 // Khai báo đống tabs ra biến const để dùng lại cho gọn
 const TABS = {
   ACCOUNT: 'account',
-  SECURITY: 'security'
+  SECURITY: 'security',
 }
 
 function Settings() {
@@ -32,7 +32,8 @@ function Settings() {
             icon={<PersonIcon />}
             iconPosition="start"
             component={Link}
-            to="/settings/account" />
+            to="/settings/account"
+          />
           <Tab
             id="settings-security-tab"
             aria-controls="settings-security-panel"
@@ -41,7 +42,8 @@ function Settings() {
             icon={<SecurityIcon />}
             iconPosition="start"
             component={Link}
-            to="/settings/security" />
+            to="/settings/security"
+          />
         </Tabs>
       </Box>
       <Box

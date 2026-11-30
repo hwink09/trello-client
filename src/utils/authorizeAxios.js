@@ -17,7 +17,7 @@ export const injectStore = (mainStore) => {
 }
 
 // Khởi tạo một đối tượng Axios (authorizeAxiosInstance) mục đích để custom và cấu hình chung cho dự án
-let authorizeAxiosInstance = axios.create()
+const authorizeAxiosInstance = axios.create()
 // Thời gian chờ tối đa của một request: để 10 phút
 authorizeAxiosInstance.defaults.timeout = 1000 * 60 * 10
 // withCredentials: sẽ cho phép axios tự dộng gửi cookie trong mỗi lần request lên BE (phục vụ việc lưu JWT tokens (refresh và access) vào trong httpOnly Cookie của trình duyệt)
@@ -37,7 +37,7 @@ authorizeAxiosInstance.interceptors.request.use(
   (error) => {
     // Do something with request error
     return Promise.reject(error)
-  }
+  },
 )
 
 // Khởi tạo một promise để gọi api refresh token
@@ -69,10 +69,6 @@ authorizeAxiosInstance.interceptors.response.use(
       // gọi api refresh token đồng thời gán vào refreshTokenPromise
       if (!refreshTokenPromise) {
         refreshTokenPromise = refreshTokenAPI()
-          .then((data) => {
-            // đồng thời accessToken đã nằm trong httpOnly cookie (xử lí từ phía BE)
-            return data?.accessToken
-          })
           .catch((_error) => {
             // Nếu nhận bất kì lỗi nào từ api refresh token thì logout luôn
             axiosReduxStore.dispatch(logoutUserAPI(false))
@@ -85,13 +81,8 @@ authorizeAxiosInstance.interceptors.response.use(
       }
 
       // cần return trường hợp refreshTokenPromise chạy thành công và xử lí thêm ở đây:
-      return refreshTokenPromise.then((accessToken) => {
-        /**
-         * B1: Đối với trường hợp dự án cần lưu accessToken vào localStorage hoặc đâu đó thì sẽ viết thêm code xử lí ở đây
-         * Hiện tại ở đây không cần bước 1 này vì mình đã đưa accessToken vào cookie (xử lí từ BE) sau khi api refreshToken được gọi thành công
-         */
-
-        // B2: (QUAN TRỌNG) Return lại axios instance của chúng ta kết hợp các originalRequests để gọi lại những api ban đầu bị lỗi
+      return refreshTokenPromise.then(() => {
+        // The backend has already refreshed the httpOnly cookie.
         return authorizeAxiosInstance(originalRequests)
       })
     }
@@ -107,7 +98,7 @@ authorizeAxiosInstance.interceptors.response.use(
     }
 
     return Promise.reject(error)
-  }
+  },
 )
 
 export default authorizeAxiosInstance

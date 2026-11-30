@@ -19,49 +19,49 @@ function ModeSelect() {
   }
 
   return (
-    <FormControl size='small' sx={{ minWidth: '120px' }}>
+    <FormControl size="small" sx={{ minWidth: '120px' }}>
       <InputLabel
-        id='lable-select-dark-light-mode'
+        id="lable-select-dark-light-mode"
         sx={{
           color: 'white',
-          '&.Mui-focused': { color: 'white' }
+          '&.Mui-focused': { color: 'white' },
         }}
       >
         Mode
       </InputLabel>
       <Select
-        labelId='lable-select-dark-light-mode'
-        id='lable-select-dark-light-mode'
+        labelId="lable-select-dark-light-mode"
+        id="lable-select-dark-light-mode"
         value={mode ?? ''}
-        label='Age'
+        label="Age"
         onChange={handleChange}
         sx={{
           color: 'white',
           '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
           '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'white'
+            borderColor: 'white',
           },
-          '.MuiSvgIcon-root': { color: 'white' }
+          '.MuiSvgIcon-root': { color: 'white' },
         }}
       >
-        <MenuItem value='light'>
+        <MenuItem value="light">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LightModeIcon fontSize='small' />
+            <LightModeIcon fontSize="small" />
             Light
           </Box>
         </MenuItem>
 
-        <MenuItem value='system'>
+        <MenuItem value="system">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <SettingsBrightnessIcon fontSize='small' />
+            <SettingsBrightnessIcon fontSize="small" />
             System
           </Box>
         </MenuItem>
 
-        <MenuItem value='dark'>
+        <MenuItem value="dark">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <DarkModeOutlinedIcon fontSize='small' />
+            <DarkModeOutlinedIcon fontSize="small" />
             Dark
           </Box>
         </MenuItem>

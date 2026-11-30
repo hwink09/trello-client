@@ -10,11 +10,7 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import { useDispatch } from 'react-redux'
 import { logoutUserAPI, updateUserAPI } from '~/redux/user/userSlice'
 
-import {
-  FIELD_REQUIRED_MESSAGE,
-  PASSWORD_RULE,
-  PASSWORD_RULE_MESSAGE
-} from '~/utils/validators'
+import { FIELD_REQUIRED_MESSAGE, PASSWORD_RULE, PASSWORD_RULE_MESSAGE } from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { useForm } from 'react-hook-form'
 import { useConfirm } from 'material-ui-confirm'
@@ -25,8 +21,8 @@ function SecurityTab() {
   const {
     register,
     handleSubmit,
-    watch,
-    formState: { errors }
+    getValues,
+    formState: { errors },
   } = useForm()
 
   const confirmChangePassword = useConfirm()
@@ -38,10 +34,9 @@ function SecurityTab() {
           <LogoutIcon sx={{ color: 'warning.dark' }} /> Change Password
         </Box>
       ),
-      description:
-        'You have to login again after successfully changing your password. Continue?',
+      description: 'You have to login again after successfully changing your password. Continue?',
       confirmationText: 'Confirm',
-      cancellationText: 'Cancel'
+      cancellationText: 'Cancel',
     })
       .then(({ confirmed }) => {
         if (!confirmed) return
@@ -50,17 +45,12 @@ function SecurityTab() {
 
         // Gọi API...
         toast
-          .promise(
-            dispatch(updateUserAPI({ current_password, new_password })),
-            {
-              pending: 'Updating...'
-            }
-          )
+          .promise(dispatch(updateUserAPI({ current_password, new_password })), {
+            pending: 'Updating...',
+          })
           .then((res) => {
             if (!res.error) {
-              toast.success(
-                'Successfully changed your password, please login again!'
-              )
+              toast.success('Successfully changed your password, please login again!')
               dispatch(logoutUserAPI(false))
             }
           })
@@ -75,7 +65,7 @@ function SecurityTab() {
         height: '100%',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
       }}
     >
       <Box
@@ -85,7 +75,7 @@ function SecurityTab() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 3
+          gap: 3,
         }}
       >
         <Box>
@@ -97,7 +87,7 @@ function SecurityTab() {
               width: '400px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 2
+              gap: 2,
             }}
           >
             <Box>
@@ -112,15 +102,15 @@ function SecurityTab() {
                       <InputAdornment position="start">
                         <PasswordIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
                 {...register('current_password', {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
-                  }
+                    message: PASSWORD_RULE_MESSAGE,
+                  },
                 })}
                 error={!!errors['current_password']}
               />
@@ -139,15 +129,15 @@ function SecurityTab() {
                       <InputAdornment position="start">
                         <LockIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
                 {...register('new_password', {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
-                  }
+                    message: PASSWORD_RULE_MESSAGE,
+                  },
                 })}
                 error={!!errors['new_password']}
               />
@@ -166,21 +156,18 @@ function SecurityTab() {
                       <InputAdornment position="start">
                         <LockResetIcon fontSize="small" />
                       </InputAdornment>
-                    )
-                  }
+                    ),
+                  },
                 }}
                 {...register('new_password_confirmation', {
                   validate: (value) => {
-                    if (value === watch('new_password')) return true
+                    if (value === getValues('new_password')) return true
                     return 'Password confirmation does not match.'
-                  }
+                  },
                 })}
                 error={!!errors['new_password_confirmation']}
               />
-              <FieldErrorAlert
-                errors={errors}
-                fieldName={'new_password_confirmation'}
-              />
+              <FieldErrorAlert errors={errors} fieldName={'new_password_confirmation'} />
             </Box>
 
             <Box>

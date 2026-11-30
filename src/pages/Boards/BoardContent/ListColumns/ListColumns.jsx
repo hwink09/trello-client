@@ -8,17 +8,14 @@ import NoteAddIcon from '@mui/icons-material/NoteAdd'
 import CloseIcon from '@mui/icons-material/Close'
 import TextField from '@mui/material/TextField'
 
-import {
-  SortableContext,
-  horizontalListSortingStrategy
-} from '@dnd-kit/sortable'
+import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 
 import { createNewColumnAPI } from '~/apis'
 import { generatePlaceholderCard } from '~/utils/formatters'
 
 import {
   updateCurrentActiveBoard,
-  selectCurrentActiveBoard
+  selectCurrentActiveBoard,
 } from '~/redux/activeBoard/activeBoardSlice'
 
 import { useDispatch, useSelector } from 'react-redux'
@@ -42,13 +39,13 @@ function ListColumns({ columns }) {
 
     // Tạo dữ liệu Column để gọi API
     const newColumnData = {
-      title: newColumnTitle
+      title: newColumnTitle,
     }
 
     // Gọi API tạo mới Column và làm lại dữ liệu State Board
     const createdColumn = await createNewColumnAPI({
       ...newColumnData,
-      boardId: board._id
+      boardId: board._id,
     })
 
     // Khi tạo Column mới thì nó cũng chưa có card nên cũng cần xử lí vấn đề kéo thả vào một column rỗng
@@ -78,10 +75,7 @@ function ListColumns({ columns }) {
    */
 
   return (
-    <SortableContext
-      items={columns?.map((c) => c._id)}
-      strategy={horizontalListSortingStrategy}
-    >
+    <SortableContext items={columns?.map((c) => c._id)} strategy={horizontalListSortingStrategy}>
       <Box
         sx={{
           pgColor: 'inherit',
@@ -90,7 +84,7 @@ function ListColumns({ columns }) {
           display: 'flex',
           overflowX: 'auto',
           overflowY: 'hidden',
-          '&::-webkit-scrollbar-track': { m: 2 }
+          '&::-webkit-scrollbar-track': { m: 2 },
         }}
       >
         {columns?.map((column) => (
@@ -106,7 +100,7 @@ function ListColumns({ columns }) {
               mx: 2,
               borderRadius: '6px',
               height: 'fit-content',
-              bgcolor: '#ffffff3d'
+              bgcolor: '#ffffff3d',
             }}
           >
             <Button
@@ -116,7 +110,7 @@ function ListColumns({ columns }) {
                 width: '100%',
                 justifyContent: 'flex-start',
                 pl: 2.5,
-                py: 1
+                py: 1,
               }}
             >
               Add new column
@@ -134,7 +128,7 @@ function ListColumns({ columns }) {
               bgcolor: '#ffffff3d',
               display: 'flex',
               flexDirection: 'column',
-              gap: 1
+              gap: 1,
             }}
           >
             <TextField
@@ -152,8 +146,8 @@ function ListColumns({ columns }) {
                 '& .MuiOutlinedInput-root': {
                   '& fieldset': { borderColor: 'white' },
                   '&:hover fieldset': { borderColor: 'white' },
-                  '&.Mui-focused fieldset': { borderColor: 'white' }
-                }
+                  '&.Mui-focused fieldset': { borderColor: 'white' },
+                },
               }}
             />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -166,7 +160,7 @@ function ListColumns({ columns }) {
                 sx={{
                   boxShadow: 'none',
                   border: '0.5px solid',
-                  borderColor: (theme) => theme.palette.success.main
+                  borderColor: (theme) => theme.palette.success.main,
                 }}
               >
                 Add Column
@@ -176,7 +170,7 @@ function ListColumns({ columns }) {
                 sx={{
                   color: 'white',
                   cursor: 'pointer',
-                  '&:hover': { color: (theme) => theme.palette.warning.light }
+                  '&:hover': { color: (theme) => theme.palette.warning.light },
                 }}
                 onClick={toggleOpenNewColumnForm}
               />

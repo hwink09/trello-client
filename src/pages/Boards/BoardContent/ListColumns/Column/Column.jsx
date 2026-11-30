@@ -24,14 +24,10 @@ import ListCards from './ListCards/ListCards'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
-import {
-  createNewCardAPI,
-  deleteColumnDetailsAPI,
-  updateColumnDetailsAPI
-} from '~/apis'
+import { createNewCardAPI, deleteColumnDetailsAPI, updateColumnDetailsAPI } from '~/apis'
 import {
   updateCurrentActiveBoard,
-  selectCurrentActiveBoard
+  selectCurrentActiveBoard,
 } from '~/redux/activeBoard/activeBoardSlice'
 
 import { useDispatch, useSelector } from 'react-redux'
@@ -57,20 +53,18 @@ function Column({ column }) {
     // Tạo dữ liệu Card để gọi API
     const newCardData = {
       title: newCardTitle,
-      columnId: column._id
+      columnId: column._id,
     }
 
     // Gọi API tạo mới Card và làm lại dữ liệu State Board
     const createdCard = await createNewCardAPI({
       ...newCardData,
-      boardId: board._id
+      boardId: board._id,
     })
 
     // Cập nhật state board
     const newBoard = cloneDeep(board)
-    const columnToUpdate = newBoard.columns.find(
-      (column) => column._id === createdCard.columnId
-    )
+    const columnToUpdate = newBoard.columns.find((column) => column._id === createdCard.columnId)
     if (columnToUpdate) {
       // Nếu column rỗng (bản chất nó đang chứa placeholder-card)
       if (columnToUpdate.cards.some((card) => card.FE_PlaceholderCard)) {
@@ -93,8 +87,7 @@ function Column({ column }) {
   const handleDeleleColumn = () => {
     confirmDeleteColumn({
       title: 'Delete Column?',
-      description:
-        'This action will permanently delete your Column and its Card! Are you sure?'
+      description: 'This action will permanently delete your Column and its Card! Are you sure?',
 
       // confirmationText: 'Confirm',
       // cancellationText: 'Cancel',
@@ -115,9 +108,7 @@ function Column({ column }) {
         // Tương tụ đoạn xử lí chỗ hàm moveColumns nên không ảnh hưởng Redux Toolkit Immutability
         const newBoard = { ...board }
         newBoard.columns = newBoard.columns.filter((c) => c._id !== column._id)
-        newBoard.columnOrderIds = newBoard.columnOrderIds.filter(
-          (_id) => _id !== column._id
-        )
+        newBoard.columnOrderIds = newBoard.columnOrderIds.filter((_id) => _id !== column._id)
         dispatch(updateCurrentActiveBoard(newBoard))
 
         // Gọi API xử lí phía BE
@@ -138,16 +129,9 @@ function Column({ column }) {
     })
   }
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: column._id,
-    data: { ...column }
+    data: { ...column },
   })
 
   const dndKitColumnStyles = {
@@ -158,7 +142,7 @@ function Column({ column }) {
     transition,
     // Chiều cao phải luôn max 100% vì nếu không sẽ bị lỗi lúc kéo column ngắn qua column dài thì phải kéo ở khu vực giữa rất khó chịu. Lưu ý lúc này phải kết hợp với {...listeners} nằm ở Box chứ không phải div ngoài cùng để tránh trường hợp kéo vào vùng xung quanh
     height: '100%',
-    opacity: isDragging ? 0.7 : undefined
+    opacity: isDragging ? 0.7 : undefined,
   }
 
   const [anchorEl, setAnchorEl] = useState(null)
@@ -175,8 +159,7 @@ function Column({ column }) {
         sx={{
           minWidth: '300px',
           maxWidth: '300px',
-          bgcolor: (theme) =>
-            theme.palette.mode === 'dark' ? '#333643' : '#ebecf0',
+          bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#333643' : '#ebecf0'),
           ml: 2,
           borderRadius: '6px',
           height: 'fit-content',
@@ -184,7 +167,7 @@ function Column({ column }) {
             `calc(
     ${theme.trello.boardContentHeight} - 
     ${theme.spacing(5)}
-    )`
+    )`,
         }}
       >
         {/* Box Column Header */}
@@ -194,7 +177,7 @@ function Column({ column }) {
             p: 2,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
           }}
         >
           <ToggleFocusInput
@@ -227,8 +210,8 @@ function Column({ column }) {
                 sx={{
                   '&:hover': {
                     color: 'success.light',
-                    '& .add-card-icon': { color: 'success.light' }
-                  }
+                    '& .add-card-icon': { color: 'success.light' },
+                  },
                 }}
               >
                 <ListItemIcon>
@@ -265,15 +248,12 @@ function Column({ column }) {
                 sx={{
                   '&:hover': {
                     color: 'warning.dark',
-                    '& .delete-forever-icon': { color: 'warning.dark' }
-                  }
+                    '& .delete-forever-icon': { color: 'warning.dark' },
+                  },
                 }}
               >
                 <ListItemIcon>
-                  <DeleteForeverIcon
-                    className="delete-forever-icon"
-                    fontSize="small"
-                  />
+                  <DeleteForeverIcon className="delete-forever-icon" fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>Delete this column</ListItemText>
               </MenuItem>
@@ -295,7 +275,7 @@ function Column({ column }) {
         <Box
           sx={{
             height: (theme) => theme.trello.columnFooterHeight,
-            p: 2
+            p: 2,
           }}
         >
           {!openNewCardForm ? (
@@ -304,13 +284,10 @@ function Column({ column }) {
                 height: '100%',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between'
+                justifyContent: 'space-between',
               }}
             >
-              <Button
-                startIcon={<AddCardIcon />}
-                onClick={toggleOpenNewCardForm}
-              >
+              <Button startIcon={<AddCardIcon />} onClick={toggleOpenNewCardForm}>
                 Add New Card
               </Button>
               <Tooltip title="Drag To Move">
@@ -323,7 +300,7 @@ function Column({ column }) {
                 height: '100%',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1
+                gap: 1,
               }}
             >
               <TextField
@@ -339,26 +316,25 @@ function Column({ column }) {
                   '& label': { color: 'text.primary' },
                   '& input': {
                     color: (theme) => theme.palette.primary.main,
-                    bgcolor: (theme) =>
-                      theme.palette.mode === 'dark' ? '#333643' : 'white'
+                    bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#333643' : 'white'),
                   },
                   '& label.Mui-focused': {
-                    color: (theme) => theme.palette.primary.main
+                    color: (theme) => theme.palette.primary.main,
                   },
                   '& .MuiOutlinedInput-root': {
                     '& fieldset': {
-                      borderColor: (theme) => theme.palette.primary.main
+                      borderColor: (theme) => theme.palette.primary.main,
                     },
                     '&:hover fieldset': {
-                      borderColor: (theme) => theme.palette.primary.main
+                      borderColor: (theme) => theme.palette.primary.main,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: (theme) => theme.palette.primary.main
+                      borderColor: (theme) => theme.palette.primary.main,
                     },
                     '& .MuiOutlinedInput-input': {
-                      borderRadius: 1
-                    }
-                  }
+                      borderRadius: 1,
+                    },
+                  },
                 }}
               />
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -371,7 +347,7 @@ function Column({ column }) {
                   sx={{
                     boxShadow: 'none',
                     border: '0.5px solid',
-                    borderColor: (theme) => theme.palette.success.main
+                    borderColor: (theme) => theme.palette.success.main,
                   }}
                 >
                   Add
@@ -380,7 +356,7 @@ function Column({ column }) {
                   fontSize="small"
                   sx={{
                     color: (theme) => theme.palette.warning.light,
-                    cursor: 'pointer'
+                    cursor: 'pointer',
                   }}
                   onClick={toggleOpenNewCardForm}
                 />

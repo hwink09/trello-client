@@ -29,8 +29,7 @@ function AppBar() {
         gap: 2,
         paddingX: 2,
         overflowX: 'auto',
-        bgcolor: (theme) =>
-          theme.palette.mode === 'dark' ? '#3c2e50' : '#1565c0'
+        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#3c2e50' : '#1565c0'),
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -53,7 +52,7 @@ function AppBar() {
               sx={{
                 fontSize: '1.2rem',
                 fontWeight: 'Bold',
-                color: 'white'
+                color: 'white',
               }}
             >
               Trello
@@ -70,7 +69,7 @@ function AppBar() {
             sx={{
               color: 'white',
               border: 'none',
-              '&:hover': { border: 'none' }
+              '&:hover': { border: 'none' },
             }}
             variant="outlined"
             startIcon={<LibraryAddIcon />}
