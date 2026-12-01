@@ -1,20 +1,14 @@
-// Cấu hình socket.io client và export ra biến socketIoInstance
-// https://socket.io/how-to/use-with-react
 import { io } from 'socket.io-client'
 import { API_ROOT } from '~/utils/constants'
 
-// Socket.IO client configuration cho production deployment
+// Share the connection across routes. Components manage their own listeners.
+// https://socket.io/how-to/use-with-react
 export const socketIoInstance = io(API_ROOT, {
-  // Sử dụng websocket transport để tránh polling issues trên Render
+  // Prefer WebSocket to avoid polling issues on Render.
   transports: ['websocket', 'polling'],
-
-  // Enable credentials để gửi cookies
   withCredentials: true,
-
-  // Tăng timeout cho Render free tier (server có thể sleep)
+  // Allow time for the hosted API to wake up from idle.
   timeout: 20000,
-
-  // Auto-reconnect settings
   reconnection: true,
   reconnectionDelay: 1000,
   reconnectionDelayMax: 5000,

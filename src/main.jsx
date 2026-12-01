@@ -8,27 +8,22 @@ import theme from '~/theme'
 
 import { ToastContainer } from 'react-toastify'
 
-// Cấu hình MUI Dialog
 import { ConfirmProvider } from 'material-ui-confirm'
-
-// Cấu hình Redux Store
 import { Provider } from 'react-redux'
 import { store } from '~/redux/store'
-
-// Cấu hình React-router-dom với BrowserRouter
 import { BrowserRouter } from 'react-router-dom'
-
-// Cấu hình Redux Persist
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistStore } from 'redux-persist'
-const persistor = persistStore(store)
+import { setUnauthorizedHandler } from '~/utils/authorizeAxios'
+import { logoutUserAPI } from '~/redux/user/userSlice'
 
-// InjectStore: khi cần sử dụng biến redux ở các file ngoài phạm vi component
-import { injectStore } from '~/utils/authorizeAxios'
-injectStore(store)
+// Wire the interceptor at startup to keep the HTTP client independent of Redux.
+setUnauthorizedHandler(() => store.dispatch(logoutUserAPI(false)))
+const persistor = persistStore(store)
 
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
+    {/* Wait for the saved user before evaluating protected routes. */}
     <PersistGate persistor={persistor}>
       <BrowserRouter basename="/">
         <ThemeProvider theme={theme} forceThemeRerender>

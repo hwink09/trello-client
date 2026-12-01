@@ -48,10 +48,11 @@ function AppBar() {
               sx={{ color: 'white' }}
             />
             <Typography
-              variant="span"
+              component="span"
+              variant="inherit"
               sx={{
                 fontSize: '1.2rem',
-                fontWeight: 'Bold',
+                fontWeight: 'bold',
                 color: 'white',
               }}
             >
@@ -80,13 +81,10 @@ function AppBar() {
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        {/* Tìm kiếm nhanh một hoặc nhiều cái board  */}
         <AutoCompleteSearchBoard />
 
-        {/* Dark/Light/System Mode Switch */}
         <ModeSelect />
 
-        {/* Xử lí hiện thị các thông báo - Notifications */}
         <Notifications />
 
         <Tooltip title="Help" sx={{ cursor: 'pointer' }}>

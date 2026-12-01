@@ -6,43 +6,40 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import EditNoteIcon from '@mui/icons-material/EditNote'
 
-/**
- * Vài ví dụ Markdown từ lib
- * https://codesandbox.io/embed/markdown-editor-for-react-izdd6?fontsize=14&hidenavigation=1&theme=dark
- */
+// Apply the same sanitization to the preview and the saved card description.
+const markdownPlugins = [rehypeSanitize]
+
 function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescription }) {
-  // Lấy giá trị 'dark', 'light' hoặc 'system' mode từ MUI để support phần Markdown bên dưới: data-color-mode={mode}
-  // https://www.npmjs.com/package/@uiw/react-md-editor#support-dark-modenight-mode
-  const { mode } = useColorScheme()
+  const { mode, systemMode } = useColorScheme()
+  const colorMode = mode === 'system' ? systemMode : mode
+  const [draft, setDraft] = useState(null)
+  const description = cardDescriptionProp ?? ''
 
-  // State xử lý chế độ Edit và chế độ View
-  const [markdownEditMode, setMarkdownEditMode] = useState(false)
-  // State xử lý giá trị markdown khi chỉnh sửa ở chế độ Edit (ở đây chúng ta sẽ không dùng trực tiếp prop cardDescriptionProp để tránh việc mất dữ liệu khi đang edit mà prop này thay đổi từ bên ngoài truyền vào)
-  const [cardDescription, setCardDescription] = useState(cardDescriptionProp)
-
-  const updateCardDescription = () => {
-    setMarkdownEditMode(false)
-
-    handleUpdateCardDescription(cardDescription)
+  const saveDescription = async () => {
+    try {
+      await handleUpdateCardDescription(draft)
+      setDraft(null)
+    } catch {
+      // Axios already reports request errors. Preserve the draft for retry.
+    }
   }
 
   return (
     <Box sx={{ mt: -4 }}>
-      {markdownEditMode ? (
+      {draft !== null ? (
         <Box sx={{ mt: 5, display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Box data-color-mode={mode}>
+          <Box data-color-mode={colorMode}>
             <MDEditor
-              value={cardDescription}
-              onChange={setCardDescription}
-              previewOptions={{ rehypePlugins: [[rehypeSanitize]] }} // https://www.npmjs.com/package/@uiw/react-md-editor#security
+              value={draft}
+              onChange={(value) => setDraft(value ?? '')}
+              previewOptions={{ rehypePlugins: markdownPlugins }}
               height={400}
-              preview="edit" // Có 3 giá trị để set tùy nhu cầu ['edit', 'live', 'preview']
-              // hideToolbar={true}
+              preview="edit"
             />
           </Box>
           <Button
             sx={{ alignSelf: 'flex-end' }}
-            onClick={updateCardDescription}
+            onClick={saveDescription}
             className="interceptor-loading"
             type="button"
             variant="contained"
@@ -56,7 +53,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Button
             sx={{ alignSelf: 'flex-end' }}
-            onClick={() => setMarkdownEditMode(true)}
+            onClick={() => setDraft(description)}
             type="button"
             variant="contained"
             color="info"
@@ -65,14 +62,14 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
           >
             Edit
           </Button>
-          <Box data-color-mode={mode}>
+          <Box data-color-mode={colorMode}>
             <MDEditor.Markdown
-              source={cardDescription}
-              rehypePlugins={[rehypeSanitize]}
+              source={description}
+              rehypePlugins={markdownPlugins}
               style={{
                 whiteSpace: 'pre-wrap',
-                padding: cardDescription ? '10px' : '0px',
-                border: cardDescription ? '0.5px solid rgba(0, 0, 0, 0.2)' : 'none',
+                padding: description ? '10px' : '0px',
+                border: description ? '0.5px solid rgba(0, 0, 0, 0.2)' : 'none',
                 borderRadius: '8px',
               }}
             />

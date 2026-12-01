@@ -1,16 +1,11 @@
-import { useLocation, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import LoginForm from './LoginForm'
 import RegisterForm from './RegisterForm'
 import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 
-function Auth() {
-  const location = useLocation()
-  // console.log(location)
-  const isLogin = location.pathname === '/login'
-  const isRegister = location.pathname === '/register'
-
+function Auth({ register = false }) {
   const currentUser = useSelector(selectCurrentUser)
   if (currentUser) {
     return <Navigate to="/" replace={true} />
@@ -32,8 +27,7 @@ function Auth() {
         boxShadow: 'inset 0 0 0 2000px rgba(0, 0, 0, 0.2)',
       }}
     >
-      {isLogin && <LoginForm />}
-      {isRegister && <RegisterForm />}
+      {register ? <RegisterForm /> : <LoginForm />}
     </Box>
   )
 }

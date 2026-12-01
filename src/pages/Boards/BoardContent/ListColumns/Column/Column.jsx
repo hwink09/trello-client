@@ -26,23 +26,20 @@ import { CSS } from '@dnd-kit/utilities'
 
 import { createNewCardAPI, deleteColumnDetailsAPI, updateColumnDetailsAPI } from '~/apis'
 import {
-  updateCurrentActiveBoard,
-  selectCurrentActiveBoard,
+  addCardToBoard,
+  removeColumnFromBoard,
+  updateColumnTitle,
 } from '~/redux/activeBoard/activeBoardSlice'
-
-import { useDispatch, useSelector } from 'react-redux'
-
-import { cloneDeep } from 'lodash'
+import { useDispatch } from 'react-redux'
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 
 function Column({ column }) {
   const dispatch = useDispatch()
-  const board = useSelector(selectCurrentActiveBoard)
 
   const [openNewCardForm, setOpenNewCardForm] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState('')
 
-  const toggleOpenNewCardForm = () => setOpenNewCardForm(!openNewCardForm)
+  const toggleOpenNewCardForm = () => setOpenNewCardForm((open) => !open)
 
   const addNewCard = async () => {
     if (!newCardTitle) {
@@ -50,83 +47,37 @@ function Column({ column }) {
       return
     }
 
-    // Tạo dữ liệu Card để gọi API
-    const newCardData = {
-      title: newCardTitle,
-      columnId: column._id,
+    try {
+      const card = await createNewCardAPI({
+        title: newCardTitle,
+        boardId: column.boardId,
+        columnId: column._id,
+      })
+      dispatch(addCardToBoard(card))
+      setOpenNewCardForm(false)
+      setNewCardTitle('')
+    } catch {
+      // Axios displays the request error. Keep the form open for retry.
     }
-
-    // Gọi API tạo mới Card và làm lại dữ liệu State Board
-    const createdCard = await createNewCardAPI({
-      ...newCardData,
-      boardId: board._id,
-    })
-
-    // Cập nhật state board
-    const newBoard = cloneDeep(board)
-    const columnToUpdate = newBoard.columns.find((column) => column._id === createdCard.columnId)
-    if (columnToUpdate) {
-      // Nếu column rỗng (bản chất nó đang chứa placeholder-card)
-      if (columnToUpdate.cards.some((card) => card.FE_PlaceholderCard)) {
-        columnToUpdate.cards = [createdCard]
-        columnToUpdate.cardOrderIds = [createdCard._id]
-      } else {
-        // Ngược lại, column đã có data thì push vào cuối mảng
-        columnToUpdate.cards.push(createdCard)
-        columnToUpdate.cardOrderIds.push(createdCard._id)
-      }
-    }
-    dispatch(updateCurrentActiveBoard(newBoard))
-    // Đóng lại trạng thái thêm Card và clear input
-    toggleOpenNewCardForm()
-    setNewCardTitle('')
   }
 
-  // Xử lí xóa Col và Cards bên trong nó
-  const confirmDeleteColumn = useConfirm()
-  const handleDeleleColumn = () => {
-    confirmDeleteColumn({
+  const confirm = useConfirm()
+  const handleDeleteColumn = async () => {
+    const { confirmed } = await confirm({
       title: 'Delete Column?',
       description: 'This action will permanently delete your Column and its Card! Are you sure?',
-
-      // confirmationText: 'Confirm',
-      // cancellationText: 'Cancel',
-
-      // allowClose: false,
-      // dialogProps: { maxWidth: 'lg' },
-      // cancellationButtonProps: { color: 'primary' },
-      // confirmationButtonProps: { color: 'success', variant: 'outlined' },
-
-      // description:
-      //   'Phải nhập chữ hwinkdev thì mới được confirm =))',
-      // confirmationKeyword: 'hwinkdev',
     })
-      .then(({ confirmed }) => {
-        if (!confirmed) return
+    if (!confirmed) return
 
-        // update cho chuẩn dữ liệu state board
-        // Tương tụ đoạn xử lí chỗ hàm moveColumns nên không ảnh hưởng Redux Toolkit Immutability
-        const newBoard = { ...board }
-        newBoard.columns = newBoard.columns.filter((c) => c._id !== column._id)
-        newBoard.columnOrderIds = newBoard.columnOrderIds.filter((_id) => _id !== column._id)
-        dispatch(updateCurrentActiveBoard(newBoard))
-
-        // Gọi API xử lí phía BE
-        deleteColumnDetailsAPI(column._id).then((res) => {
-          toast.success(res?.deleteResult)
-        })
-      })
+    dispatch(removeColumnFromBoard(column._id))
+    deleteColumnDetailsAPI(column._id)
+      .then(({ deleteResult }) => toast.success(deleteResult))
       .catch(() => {})
   }
 
-  const onUpdateColumnTitle = (newTitle) => {
-    // Gọi API update column và xử lí dữ liệu board trong redux
-    updateColumnDetailsAPI(column._id, { title: newTitle }).then(() => {
-      const newBoard = cloneDeep(board)
-      const columnToUpdate = newBoard.columns.find((c) => c._id === column._id)
-      if (columnToUpdate) columnToUpdate.title = newTitle
-      dispatch(updateCurrentActiveBoard(newBoard))
-    })
+  const onUpdateColumnTitle = async (title) => {
+    await updateColumnDetailsAPI(column._id, { title })
+    dispatch(updateColumnTitle({ columnId: column._id, title }))
   }
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -135,12 +86,10 @@ function Column({ column }) {
   })
 
   const dndKitColumnStyles = {
-    // touchAction: 'none',
-    // Nếu sử dụng CSS.Transform như docs sẽ bị lõi kiểu stretch
-    // https://github.com/clauderic/dnd-kit/issues/117
+    // Translate keeps the dragged column from stretching to match the target.
     transform: CSS.Translate.toString(transform),
     transition,
-    // Chiều cao phải luôn max 100% vì nếu không sẽ bị lỗi lúc kéo column ngắn qua column dài thì phải kéo ở khu vực giữa rất khó chịu. Lưu ý lúc này phải kết hợp với {...listeners} nằm ở Box chứ không phải div ngoài cùng để tránh trường hợp kéo vào vùng xung quanh
+    // Use the full board height for drops while keeping drag listeners on the visible column.
     height: '100%',
     opacity: isDragging ? 0.7 : undefined,
   }
@@ -150,8 +99,7 @@ function Column({ column }) {
   const handleClick = (event) => setAnchorEl(event.currentTarget)
   const handleClose = () => setAnchorEl(null)
 
-  const orderedCards = column.cards
-  // Phải bọc div ở đây vì vấn đề chiều cao của column khi kéo thả sẽ có bug kiểu kiểu flickering
+  const menuId = `column-${column._id}-menu`
   return (
     <div ref={setNodeRef} style={dndKitColumnStyles} {...attributes}>
       <Box
@@ -190,20 +138,20 @@ function Column({ column }) {
             <Tooltip title="More options">
               <ExpandMore
                 sx={{ color: 'text.primary', cursor: 'pointer' }}
-                id="basic-column-dropdown"
-                aria-controls={open ? 'basic-menu-column-dropdown' : undefined}
+                id={`${menuId}-trigger`}
+                aria-controls={open ? menuId : undefined}
                 aria-haspopup="true"
                 aria-expanded={open ? 'true' : undefined}
                 onClick={handleClick}
               />
             </Tooltip>
             <Menu
-              id="basic-menu-column-dropdown"
+              id={menuId}
               anchorEl={anchorEl}
               open={open}
               onClose={handleClose}
               onClick={handleClose}
-              slotProps={{ list: { 'aria-labelledby': 'basic-column-dropdown' } }}
+              slotProps={{ list: { 'aria-labelledby': `${menuId}-trigger` } }}
             >
               <MenuItem
                 onClick={toggleOpenNewCardForm}
@@ -244,7 +192,7 @@ function Column({ column }) {
               <Divider />
 
               <MenuItem
-                onClick={handleDeleleColumn}
+                onClick={handleDeleteColumn}
                 sx={{
                   '&:hover': {
                     color: 'warning.dark',
@@ -269,7 +217,7 @@ function Column({ column }) {
         </Box>
 
         {/*List Card*/}
-        <ListCards cards={orderedCards} />
+        <ListCards cards={column.cards} />
 
         {/* Box Column Footer */}
         <Box

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { createSearchParams, Link, useNavigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Avatar from '@mui/material/Avatar'
@@ -37,8 +37,9 @@ function RegisterForm() {
         pending: 'Registering...',
       })
       .then(() => {
-        navigate(`/login?registeredEmail=${email}`)
+        navigate(`/login?${createSearchParams({ registeredEmail: email })}`)
       })
+      .catch(() => {})
   }
 
   return (
@@ -73,7 +74,6 @@ function RegisterForm() {
           <Box sx={{ padding: '0 1em 1em 1em' }}>
             <Box sx={{ marginTop: '1em' }}>
               <TextField
-                // autoComplete="nope"
                 autoFocus
                 fullWidth
                 label="Enter Email..."

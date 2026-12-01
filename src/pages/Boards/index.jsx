@@ -22,7 +22,6 @@ import SidebarCreateBoardModal from './create'
 import { styled } from '@mui/material/styles'
 import { fetchBoardsAPI } from '~/apis'
 import { DEFAULT_ITEMS_PER_PAGE, DEFAULT_PAGE } from '~/utils/constants'
-// Styles của mấy cái Sidebar item menu, anh gom lại ra đây cho gọn.
 const SidebarItem = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -41,51 +40,29 @@ const SidebarItem = styled(Box)(({ theme }) => ({
 }))
 
 function Boards() {
-  // Số lượng bản ghi boards hiển thị tối đa trên 1 page tùy dự án (thường sẽ là 12 cái)
-  const [boards, setBoards] = useState(null)
-  // Tổng toàn bộ số lượng bản ghi boards có trong Database mà phía BE trả về để FE dùng tính toán phân trang
-  const [totalBoards, setTotalBoards] = useState(null)
-
-  // Xử lý phân trang từ url với MUI: https://mui.com/material-ui/react-pagination/#router-integration
-  const location = useLocation()
-  /**
-   * Parse chuỗi string search trong location về đối tượng URLSearchParams trong JavaScript
-   * https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/URLSearchParams
-   */
-  const query = new URLSearchParams(location.search)
-  /**
-   * Lấy giá trị page từ query, default sẽ là 1 nếu không tồn tại page từ url.
-   * Nhắc lại kiến thức cơ bản hàm parseInt cần tham số thứ 2 là Hệ thập phân (hệ đếm cơ số 10) để đảm bảo chuẩn số cho phân trang
-   */
-  const page = parseInt(query.get('page') || '1', 10)
-
-  const updateStateData = (res) => {
-    setBoards(res.boards || [])
-    setTotalBoards(res.totalBoards || 0)
-  }
+  const [result, setResult] = useState(null)
+  const [reload, setReload] = useState(0)
+  const { search } = useLocation()
+  const requestedPage = Number.parseInt(new URLSearchParams(search).get('page'), 10)
+  const page = requestedPage > 0 ? requestedPage : DEFAULT_PAGE
 
   useEffect(() => {
-    // // Fake tạm 16 cái item thay cho boards
-    // // [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    // setBoards([...Array(16)].map((_, i) => i))
-    // // Fake tạm giả sử trong Database trả về có tổng 100 bản ghi boards
-    // setTotalBoards(100)
+    const request = new AbortController()
+    fetchBoardsAPI(search, { signal: request.signal })
+      .then((data) => {
+        if (!request.signal.aborted)
+          setResult({ boards: data.boards ?? [], totalBoards: data.totalBoards ?? 0 })
+      })
+      .catch(() => {
+        if (!request.signal.aborted)
+          setResult((current) => current ?? { boards: [], totalBoards: 0 })
+      })
+    return () => request.abort()
+  }, [search, reload])
 
-    // Mỗi khi cái url thay đổi ví dụ như chuyển trang, thì location.search lấy từ hook useLocation sẽ thay đổi theo , đồng nghĩa useEffect này sẽ chạy lại và fetch lại API theo đúng page mới vì cái location.search đã nằm trong dependency array của useEffect
+  if (!result) return <PageLoadingSpinner caption="Loading Boards..." />
 
-    // Gọi API lấy danh sách boards ở đây...
-    fetchBoardsAPI(location.search).then(updateStateData)
-  }, [location.search])
-
-  const afterBoardCreate = () => {
-    // Fetch lại danh sách boards sau khi tạo mới board thành công
-    fetchBoardsAPI(location.search).then(updateStateData)
-  }
-
-  // Lúc chưa tồn tại boards > đang chờ gọi api thì hiện loading
-  if (!boards) {
-    return <PageLoadingSpinner caption="Loading Boards..." />
-  }
+  const { boards, totalBoards } = result
 
   return (
     <Container disableGutters maxWidth={false}>
@@ -109,7 +86,7 @@ function Boards() {
             </Stack>
             <Divider sx={{ my: 1 }} />
             <Stack direction="column" spacing={1}>
-              <SidebarCreateBoardModal afterBoardCreate={afterBoardCreate} />
+              <SidebarCreateBoardModal afterBoardCreate={() => setReload((count) => count + 1)} />
             </Stack>
           </Grid>
 
@@ -118,22 +95,20 @@ function Boards() {
               Your boards:
             </Typography>
 
-            {/* Trường hợp gọi API nhưng không tồn tại cái board nào trong Database trả về */}
-            {boards?.length === 0 && (
-              <Typography variant="span" sx={{ fontWeight: 'bold', mb: 3 }}>
+            {boards.length === 0 && (
+              <Typography component="span" variant="inherit" sx={{ fontWeight: 'bold', mb: 3 }}>
                 No result found!
               </Typography>
             )}
 
-            {/* Trường hợp gọi API và có boards trong Database trả về thì render danh sách boards */}
-            {boards?.length > 0 && (
+            {boards.length > 0 && (
               <Grid container spacing={2}>
                 {boards.map((b) => (
                   <Grid size={{ xs: 2, sm: 3, md: 4 }} key={b._id}>
                     <Card sx={{ width: '250px' }}>
-                      {/* Ý tưởng mở rộng về sau làm ảnh Cover cho board nhé */}
-                      {/* <CardMedia component="img" height="100" image="https://picsum.photos/100" /> */}
-                      <Box sx={{ height: '50px', backgroundColor: randomColor() }}></Box>
+                      <Box
+                        sx={{ height: '50px', backgroundColor: randomColor({ seed: b._id }) }}
+                      ></Box>
 
                       <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
                         <Typography gutterBottom variant="h6" component="div">
@@ -171,7 +146,6 @@ function Boards() {
               </Grid>
             )}
 
-            {/* Trường hợp gọi API và có totalBoards trong Database trả về thì render khu vực phân trang  */}
             {totalBoards > 0 && (
               <Box
                 sx={{
@@ -187,11 +161,8 @@ function Boards() {
                   color="secondary"
                   showFirstButton
                   showLastButton
-                  // Giá trị prop count của component Pagination là để hiển thị tổng số lượng page, công thức là lấy Tổng số lượng bản ghi chia cho số lượng bản ghi muốn hiển thị trên 1 page (ví dụ thường để 12, 24, 26, 48...vv). sau cùng là làm tròn số lên bằng hàm Math.ceil
                   count={Math.ceil(totalBoards / DEFAULT_ITEMS_PER_PAGE)}
-                  // Giá trị của page hiện tại đang đứng
                   page={page}
-                  // Render các page item và đồng thời cũng là những cái link để chúng ta click chuyển trang
                   renderItem={(item) => (
                     <PaginationItem
                       component={Link}

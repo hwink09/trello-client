@@ -1,29 +1,44 @@
-import { useState, useEffect } from 'react'
-import { useSearchParams, Navigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import Alert from '@mui/material/Alert'
+import { createSearchParams, Navigate, useSearchParams } from 'react-router-dom'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import { verifyUserAPI } from '~/apis'
 
-function AccountVerification() {
-  let [searchParams] = useSearchParams()
-  const { email, token } = Object.fromEntries([...searchParams])
-
-  const [verified, setVerified] = useState(false)
+function VerifyAccount({ email, token }) {
+  const [status, setStatus] = useState('pending')
 
   useEffect(() => {
-    if (email && token) {
-      verifyUserAPI({ email, token }).then(() => setVerified(true))
+    let active = true
+    verifyUserAPI({ email, token }).then(
+      () => {
+        if (active) setStatus('verified')
+      },
+      () => {
+        if (active) setStatus('failed')
+      },
+    )
+    return () => {
+      // A response for a previous verification link must not redirect the current page.
+      active = false
     }
   }, [email, token])
 
-  if (!email || !token) {
-    return <Navigate to="/404" />
-  }
+  if (status === 'failed') return <Alert severity="error">Unable to verify your account.</Alert>
+  if (status === 'pending') return <PageLoadingSpinner caption="Verifying your account..." />
 
-  if (!verified) {
-    return <PageLoadingSpinner caption="Verifying your account..." />
-  }
+  return <Navigate to={`/login?${createSearchParams({ verifiedEmail: email })}`} />
+}
 
-  return <Navigate to={`/login?verifiedEmail=${email}`} />
+function AccountVerification() {
+  const [searchParams] = useSearchParams()
+  const email = searchParams.get('email')
+  const token = searchParams.get('token')
+
+  return email && token ? (
+    <VerifyAccount key={JSON.stringify([email, token])} email={email} token={token} />
+  ) : (
+    <Navigate to="/404" />
+  )
 }
 
 export default AccountVerification

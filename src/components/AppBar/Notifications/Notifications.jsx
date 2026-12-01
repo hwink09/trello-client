@@ -37,7 +37,6 @@ function Notifications() {
 
   const handleClickNotificationIcon = (event) => {
     setAnchorEl(event.currentTarget)
-    // Khi click vào icon thông báo thì sẽ reset trạng thái thông báo mới
     setNewNotification(false)
   }
   const handleClose = () => {
@@ -46,44 +45,33 @@ function Notifications() {
 
   const [newNotification, setNewNotification] = useState(false)
 
-  const currentUser = useSelector(selectCurrentUser)
-
-  // Lấy dữ liệu currentNotifications từ redux
+  const userId = useSelector((state) => selectCurrentUser(state)?._id)
   const notifications = useSelector(selectCurrentNotifications)
-
-  // Fetch lại danh sách các lời mời invitation
   const dispatch = useDispatch()
-  useEffect(() => {
-    dispatch(fetchInvitationsAPI())
 
-    // Tạo func xử lí khi nhận được sự kiện real-time từ socket.io
-    // https://socket.io/how-to/use-with-react
-    const onReceiveNewInvitation = (invitation) => {
-      // Nếu user hiện tại trong redux chính là invitee trong bản ghi invitation
-      if (invitation.inviteeId === currentUser._id) {
-        // 1. Thêm bảng ghi invitation mới nhận được vào redux
+  useEffect(() => {
+    if (!userId) return
+    const request = dispatch(fetchInvitationsAPI(userId))
+
+    const onReceiveInvitation = (invitation) => {
+      if (invitation?.inviteeId === userId) {
         dispatch(addNotification(invitation))
-        // 2. Cập nhật trạng thái có thông báo mới
         setNewNotification(true)
       }
     }
-
-    // Lăng nghe sự kiện real-time từ server gửi về khi có lời mời mới
-    socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveNewInvitation)
-
-    // Cleanup function để huỷ lắng nghe sự kiện khi component unmount
+    socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
     return () => {
-      socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveNewInvitation)
+      request.abort()
+      socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
     }
-  }, [dispatch, currentUser._id])
+  }, [dispatch, userId])
 
-  // Hàm cập nhật trạng thái lời mời board invitation
-  const updateBoardInvitation = (status, invitationId) => {
-    dispatch(updateBoardInvitationAPI({ status, invitationId })).then((res) => {
-      if (res.payload.boardInvitation.status === BOARD_INVITATION_STATUS.ACCEPTED) {
-        navigate(`/boards/${res.payload.boardInvitation.boardId}`)
-      }
-    })
+  const updateBoardInvitation = async (status, invitationId) => {
+    const result = await dispatch(updateBoardInvitationAPI({ status, invitationId }))
+    const invitation = result.payload?.boardInvitation
+    if (invitation?.status === BOARD_INVITATION_STATUS.ACCEPTED) {
+      navigate(`/boards/${invitation.boardId}`)
+    }
   }
 
   return (
@@ -91,7 +79,8 @@ function Notifications() {
       <Tooltip title="Notifications">
         <Badge
           color="warning"
-          variant={newNotification ? 'dot' : 'none'}
+          variant="dot"
+          invisible={!newNotification}
           sx={{ cursor: 'pointer' }}
           id="basic-button-open-notification"
           aria-controls={open ? 'basic-notification-drop-down' : undefined}
@@ -115,10 +104,10 @@ function Notifications() {
         onClose={handleClose}
         slotProps={{ list: { 'aria-labelledby': 'basic-button-open-notification' } }}
       >
-        {(!notifications || notifications.length === 0) && (
+        {notifications.length === 0 && (
           <MenuItem sx={{ minWidth: 200 }}>You do not have any new notifications.</MenuItem>
         )}
-        {notifications?.map((notification, index) => (
+        {notifications.map((notification, index) => (
           <Box key={notification._id}>
             <MenuItem
               sx={{
@@ -137,7 +126,6 @@ function Notifications() {
                   gap: 1,
                 }}
               >
-                {/* Nội dung của thông báo */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Box>
                     <GroupAddIcon fontSize="small" />
@@ -148,8 +136,7 @@ function Notifications() {
                   </Box>
                 </Box>
 
-                {/* Khi Status của thông báo này là PENDING thì sẽ hiện 2 Button */}
-                {notification.boardInvitation.status === BOARD_INVITATION_STATUS.PENDING && (
+                {notification.boardInvitation?.status === BOARD_INVITATION_STATUS.PENDING && (
                   <Box
                     sx={{
                       display: 'flex',
@@ -160,7 +147,6 @@ function Notifications() {
                   >
                     <Button
                       className="interceptor-loading"
-                      type="submit"
                       variant="contained"
                       color="success"
                       size="small"
@@ -172,7 +158,6 @@ function Notifications() {
                     </Button>
                     <Button
                       className="interceptor-loading"
-                      type="submit"
                       variant="contained"
                       color="secondary"
                       size="small"
@@ -185,28 +170,25 @@ function Notifications() {
                   </Box>
                 )}
 
-                {/* Khi Status của thông báo này là ACCEPTED hoặc REJECTED thì sẽ hiện thông tin đó lên */}
                 <Box
                   sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-end' }}
                 >
-                  {notification.boardInvitation.status === BOARD_INVITATION_STATUS.ACCEPTED && (
+                  {notification.boardInvitation?.status === BOARD_INVITATION_STATUS.ACCEPTED && (
                     <Chip icon={<DoneIcon />} label="Accepted" color="success" size="small" />
                   )}
-                  {notification.boardInvitation.status === BOARD_INVITATION_STATUS.REJECTED && (
+                  {notification.boardInvitation?.status === BOARD_INVITATION_STATUS.REJECTED && (
                     <Chip icon={<NotInterestedIcon />} label="Rejected" size="small" />
                   )}
                 </Box>
 
-                {/* Thời gian của thông báo */}
                 <Box sx={{ textAlign: 'right' }}>
-                  <Typography variant="span" sx={{ fontSize: '13px' }}>
+                  <Typography component="span" variant="inherit" sx={{ fontSize: '13px' }}>
                     {moment(notification.createdAt).format('llll')}
                   </Typography>
                 </Box>
               </Box>
             </MenuItem>
-            {/* Cái đường kẻ Divider sẽ không cho hiện nếu là phần tử cuối */}
-            {index !== notifications?.length - 1 && <Divider />}
+            {index !== notifications.length - 1 && <Divider />}
           </Box>
         ))}
       </Menu>

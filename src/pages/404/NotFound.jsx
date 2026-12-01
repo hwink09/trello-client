@@ -5,6 +5,7 @@ import HomeIcon from '@mui/icons-material/Home'
 import SvgIcon from '@mui/material/SvgIcon'
 import PlanetSvg from '~/assets/404/planet.svg?react'
 import AstronautSvg from '~/assets/404/astronaut.svg?react'
+import particles from '~/assets/404/particles.png'
 import { Link } from 'react-router-dom'
 
 function NotFound() {
@@ -26,11 +27,10 @@ function NotFound() {
           animation: 'stars 12s linear infinite alternate',
           width: '100%',
           height: '100%',
-          backgroundImage: 'url("src/assets/404/particles.png")',
+          backgroundImage: `url(${particles})`,
           backgroundSize: 'contain',
           backgroundRepeat: 'repeat',
           backgroundPosition: 'center',
-          // boxShadow: 'inset 0 0 0 2000px rgba(0, 0, 0, 0.2)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -51,7 +51,8 @@ function NotFound() {
         >
           LOST IN&nbsp;
           <Typography
-            variant="span"
+            component="span"
+            variant="inherit"
             sx={{
               position: 'relative',
               '&:after': {
@@ -67,7 +68,7 @@ function NotFound() {
             &nbsp;SPACE&nbsp;
           </Typography>
           &nbsp;
-          <Typography variant="span" sx={{ color: '#fdba26', fontWeight: 500 }}>
+          <Typography component="span" variant="inherit" sx={{ color: '#fdba26', fontWeight: 500 }}>
             HWINKDEV
           </Typography>
           ?<br />
@@ -93,21 +94,21 @@ function NotFound() {
           {/* Đoạn này nếu chỉ cần hiện file SVG mà không cần custom css bằng SX prop thì không cần dùng SvgIcon mà cứ gọi trực tiếp luôn cũng được */}
           <PlanetSvg />
         </Box>
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <Button
-            variant="outlined"
-            startIcon={<HomeIcon />}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              color: 'white',
-              borderColor: 'white',
-              '&:hover': { color: '#fdba26', borderColor: '#fdba26' },
-            }}
-          >
-            Go Home
-          </Button>
-        </Link>
+        <Button
+          component={Link}
+          to="/"
+          variant="outlined"
+          startIcon={<HomeIcon />}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            color: 'white',
+            borderColor: 'white',
+            '&:hover': { color: '#fdba26', borderColor: '#fdba26' },
+          }}
+        >
+          Go Home
+        </Button>
       </Box>
     </Box>
   )

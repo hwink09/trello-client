@@ -12,22 +12,22 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
   const currentUser = useSelector(selectCurrentUser)
 
   const handleAddCardComment = (event) => {
-    // Bắt hành động người dùng nhấn phím Enter && không phải hành động Shift + Enter
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault() // Thêm dòng này để khi Enter không bị nhảy dòng
-      if (!event.target?.value) return // Nếu không có giá trị gì thì return không làm gì cả
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
 
-      // Tạo một biến commend data để gửi api
-      const commentToAdd = {
-        userAvatar: currentUser?.avatar,
-        userDisplayName: currentUser?.displayName,
-        content: event.target.value.trim(),
-      }
-      // Gọi lên ở component cha để xử lí
-      onAddCardComment(commentToAdd).then(() => {
-        event.target.value = ''
+    const input = event.target
+    const content = input.value.trim()
+    if (!content) return
+
+    onAddCardComment({
+      userAvatar: currentUser?.avatar,
+      userDisplayName: currentUser?.displayName,
+      content,
+    })
+      .then(() => {
+        if (input.value.trim() === content) input.value = ''
       })
-    }
+      .catch(() => {})
   }
 
   // Embedded comments have no server-generated ID.
@@ -76,11 +76,11 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
               />
             </Tooltip>
             <Box sx={{ width: 'inherit' }}>
-              <Typography variant="span" sx={{ fontWeight: 'bold', mr: 1 }}>
+              <Typography component="span" variant="inherit" sx={{ fontWeight: 'bold', mr: 1 }}>
                 {comment?.userDisplayName}
               </Typography>
 
-              <Typography variant="span" sx={{ fontSize: '12px' }}>
+              <Typography component="span" variant="inherit" sx={{ fontSize: '12px' }}>
                 {moment(comment?.commentedAt).format('llll')}
               </Typography>
 

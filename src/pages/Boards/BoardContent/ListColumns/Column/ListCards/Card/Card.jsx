@@ -12,41 +12,32 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
 import { useDispatch } from 'react-redux'
-import { updateCurrentActiveCard, showModalActiveCard } from '~/redux/activeCard/activeCardSlice'
+import { openActiveCard } from '~/redux/activeCard/activeCardSlice'
 
 function Card({ card }) {
   const dispatch = useDispatch()
 
-  const setActiveCard = () => {
-    // Cập nhật data cho active card trong redux
-    dispatch(updateCurrentActiveCard(card))
-    // Mở modal Active Card trong redux
-    dispatch(showModalActiveCard())
-  }
+  const setActiveCard = () => dispatch(openActiveCard(card))
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card._id,
     data: { ...card },
   })
 
-  const dndKitCardStyles = {
-    // touchAction: 'none',
-    // Nếu sử dụng CSS.Transform như docs sẽ bị lõi kiểu stretch
-    // https://github.com/clauderic/dnd-kit/issues/117
+  const sortableStyles = {
     transform: CSS.Translate.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : undefined,
     border: isDragging ? '1px solid #2ecc71' : undefined,
   }
-  const shouldShowCardAction = () => {
-    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length
-  }
+  const hasCardActions =
+    !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length
 
   return (
     <MuiCard
       onClick={setActiveCard}
       ref={setNodeRef}
-      style={dndKitCardStyles}
+      style={sortableStyles}
       {...attributes}
       {...listeners}
       sx={{
@@ -55,16 +46,13 @@ function Card({ card }) {
         overflow: 'unset',
         display: card?.FE_PlaceholderCard ? 'none' : 'block',
         border: '1px solid transparent',
-        '&hover': { borderColor: (theme) => theme.palette.primary.main },
-        // overflow: card?.FE_PlaceholderCard ? 'hidden' : 'unset',
-        // height: card?.FE_PlaceholderCard ? '0px' : 'unset',
       }}
     >
       {card?.cover && <CardMedia sx={{ height: 140 }} image={card?.cover} />}
       <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
         <Typography>{card?.title}</Typography>
       </CardContent>
-      {shouldShowCardAction() && (
+      {hasCardActions && (
         <CardActions sx={{ p: '0 4px 8px 4px' }}>
           {!!card?.memberIds?.length && (
             <Button size="small" startIcon={<GroupIcon />}>

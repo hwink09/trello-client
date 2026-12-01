@@ -37,7 +37,6 @@ import {
   clearAndHideCurrentActiveCard,
   selectCurrentActiveCard,
   updateCurrentActiveCard,
-  selectIsShowModalActiveCard,
 } from '~/redux/activeCard/activeCardSlice'
 import { updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { updateCardDetailsAPI } from '~/apis'
@@ -65,70 +64,60 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   },
 }))
 
-/**
- * Note: Modal là một low-component mà bọn MUI sử dụng bên trong những thứ như Dialog, Drawer, Menu, Popover. Ở đây dĩ nhiên chúng ta có thể sử dụng Dialog cũng không thành vấn đề gì, nhưng sẽ sử dụng Modal để dễ linh hoạt tùy biến giao diện từ con số 0 cho phù hợp với mọi nhu cầu nhé.
- */
 function ActiveCard() {
   const dispatch = useDispatch()
   const activeCard = useSelector(selectCurrentActiveCard)
-  const isShowModalActiveCard = useSelector(selectIsShowModalActiveCard)
   const currentUser = useSelector(selectCurrentUser)
 
-  // const [isOpen, setIsOpen] = useState(true)
-  // const handleOpenModal = () => setIsOpen(true)
+  if (!activeCard || !currentUser) return null
+
   const handleCloseModal = () => {
     dispatch(clearAndHideCurrentActiveCard())
   }
 
-  // Function dùng chung cho các trường hợp update card title, description, cover, comment, ...
   const callAPIUpdateCard = async (updateData) => {
     const updatedCard = await updateCardDetailsAPI(activeCard._id, updateData)
-    // B1: Cập nhật lại cái card đang active trong modal hiện tại
+
+    // Keep the open modal and its card on the board in sync with the server response.
     dispatch(updateCurrentActiveCard(updatedCard))
-    // B2: Cập nhật lại cái bảng ghi card trong cái activeBoard (nested data)
     dispatch(updateCardInBoard(updatedCard))
 
     return updatedCard
   }
 
-  const onUpdateCardTitle = (newTitle) => {
-    callAPIUpdateCard({ title: newTitle.trim() })
-  }
+  const onUpdateCardTitle = (title) => callAPIUpdateCard({ title })
 
-  const onUpdateCardDescription = (newDescription) => {
-    callAPIUpdateCard({ description: newDescription })
-  }
+  const onUpdateCardDescription = (description) => callAPIUpdateCard({ description })
 
-  const onAddCardComment = async (commentToAdd) => {
-    await callAPIUpdateCard({ commentToAdd })
-  }
+  const onAddCardComment = (commentToAdd) => callAPIUpdateCard({ commentToAdd })
 
-  const onUpdateCardMembers = (incomingMemberInfo) => {
-    callAPIUpdateCard({ incomingMemberInfo })
-  }
+  const onUpdateCardMembers = (incomingMemberInfo) =>
+    callAPIUpdateCard({ incomingMemberInfo }).catch(() => {})
 
   const onUploadCardCover = (event) => {
-    const error = singleFileValidator(event.target?.files[0])
+    const input = event.currentTarget
+    const file = input.files[0]
+    if (!file) return
+    const error = singleFileValidator(file)
     if (error) {
       toast.error(error)
       return
     }
-    let reqData = new FormData()
-    reqData.append('cardCover', event.target?.files[0])
+    const reqData = new FormData()
+    reqData.append('cardCover', file)
 
-    toast.promise(
-      callAPIUpdateCard(reqData).finally(() => (event.target.value = '')),
-      { pending: 'Updating...' },
-    )
+    toast
+      .promise(
+        callAPIUpdateCard(reqData).finally(() => {
+          input.value = ''
+        }),
+        { pending: 'Updating...' },
+      )
+      .catch(() => {})
   }
 
   return (
-    <Modal
-      disableScrollLock
-      open={isShowModalActiveCard}
-      onClose={handleCloseModal} // Sử dụng onClose trong trường hợp muốn đóng Modal bằng nút ESC hoặc click ra ngoài Modal
-      sx={{ overflowY: 'auto' }}
-    >
+    <Modal disableScrollLock open onClose={handleCloseModal} sx={{ overflowY: 'auto' }}>
       <Box
         sx={{
           position: 'relative',
@@ -159,11 +148,11 @@ function ActiveCard() {
           />
         </Box>
 
-        {activeCard?.cover && (
+        {activeCard.cover && (
           <Box sx={{ mb: 4 }}>
             <img
               style={{ width: '100%', height: '320px', borderRadius: '6px', objectFit: 'cover' }}
-              src={activeCard?.cover}
+              src={activeCard.cover}
               alt="card-cover"
             />
           </Box>
@@ -172,10 +161,9 @@ function ActiveCard() {
         <Box sx={{ mb: 1, mt: -3, pr: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CreditCardIcon />
 
-          {/* Feature 01: Xử lý tiêu đề của Card */}
           <ToggleFocusInput
             inputFontSize="22px"
-            value={activeCard?.title}
+            value={activeCard.title}
             onChangedValue={onUpdateCardTitle}
           />
         </Box>
@@ -188,9 +176,8 @@ function ActiveCard() {
                 Members
               </Typography>
 
-              {/* Feature 02: Xử lý các thành viên của Card */}
               <CardUserGroup
-                cardMemberIds={activeCard?.memberIds}
+                cardMemberIds={activeCard.memberIds ?? []}
                 onUpdateCardMembers={onUpdateCardMembers}
               />
             </Box>
@@ -198,14 +185,17 @@ function ActiveCard() {
             <Box sx={{ mb: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <SubjectRoundedIcon />
-                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>
+                <Typography
+                  component="span"
+                  variant="inherit"
+                  sx={{ fontWeight: '600', fontSize: '20px' }}
+                >
                   Description
                 </Typography>
               </Box>
 
-              {/* Feature 03: Xử lý mô tả của Card */}
               <CardDescriptionMdEditor
-                cardDescriptionProp={activeCard?.description}
+                cardDescriptionProp={activeCard.description}
                 handleUpdateCardDescription={onUpdateCardDescription}
               />
             </Box>
@@ -213,14 +203,17 @@ function ActiveCard() {
             <Box sx={{ mb: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <DvrOutlinedIcon />
-                <Typography variant="span" sx={{ fontWeight: '600', fontSize: '20px' }}>
+                <Typography
+                  component="span"
+                  variant="inherit"
+                  sx={{ fontWeight: '600', fontSize: '20px' }}
+                >
                   Activity
                 </Typography>
               </Box>
 
-              {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
               <CardActivitySection
-                cardComments={activeCard?.comments}
+                cardComments={activeCard.comments ?? []}
                 onAddCardComment={onAddCardComment}
               />
             </Box>
@@ -232,10 +225,7 @@ function ActiveCard() {
               Add To Card
             </Typography>
             <Stack direction="column" spacing={1}>
-              {/* Feature 05: Xử lý hành động bản thân user tự join vào card */}
-              {/* Nếu user đăng nhập hiện tại chưa thuộc mảng memberIds của card thì mới hiện nút Join */}
-              {/* Khi click vào nút Join thì luôn là hành động ADD */}
-              {!activeCard?.memberIds?.includes(currentUser._id) && (
+              {!activeCard.memberIds?.includes(currentUser._id) && (
                 <SidebarItem
                   onClick={() =>
                     onUpdateCardMembers({
@@ -250,7 +240,6 @@ function ActiveCard() {
                 </SidebarItem>
               )}
 
-              {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
               <SidebarItem className="active" component="label">
                 <ImageOutlinedIcon fontSize="small" />
                 Cover

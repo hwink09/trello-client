@@ -13,15 +13,10 @@ import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness'
 function ModeSelect() {
   const { mode, setMode } = useColorScheme()
 
-  const handleChange = (event) => {
-    const selectedMode = event.target.value
-    setMode(selectedMode)
-  }
-
   return (
     <FormControl size="small" sx={{ minWidth: '120px' }}>
       <InputLabel
-        id="lable-select-dark-light-mode"
+        id="color-mode-label"
         sx={{
           color: 'white',
           '&.Mui-focused': { color: 'white' },
@@ -30,11 +25,11 @@ function ModeSelect() {
         Mode
       </InputLabel>
       <Select
-        labelId="lable-select-dark-light-mode"
-        id="lable-select-dark-light-mode"
+        labelId="color-mode-label"
+        id="color-mode"
         value={mode ?? ''}
-        label="Age"
-        onChange={handleChange}
+        label="Mode"
+        onChange={(event) => setMode(event.target.value)}
         sx={{
           color: 'white',
           '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },

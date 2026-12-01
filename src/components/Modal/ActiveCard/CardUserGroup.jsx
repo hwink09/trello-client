@@ -11,10 +11,6 @@ import { selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { CARD_MEMBERS_ACTION } from '~/utils/constants'
 
 function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
-  /**
-   * Xử lý Popover để ẩn hoặc hiện toàn bộ user trên một cái popup, tương tự docs để tham khảo ở đây:
-   * https://mui.com/material-ui/react-popover/
-   */
   const [anchorPopoverElement, setAnchorPopoverElement] = useState(null)
   const isOpenPopover = Boolean(anchorPopoverElement)
   const popoverId = isOpenPopover ? 'card-all-users-popover' : undefined
@@ -23,17 +19,12 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
     else setAnchorPopoverElement(null)
   }
 
-  // Lấy active board từ Redux để lấy toàn bộ thông tin user của board thông qua: FE_allUsers
   const board = useSelector(selectCurrentActiveBoard)
-  /**
-   * Thành viên trong card phải là tập con của thành viên trong board
-   * vì thế dựa vào mảng board.FE_allUsers và card.memberIds rồi tạo ra mảng FE_cardMembers chứa đủ thông tin của user để hiện thị ra ngoài giao diện, bời vì trong card nó chỉ lưu mỗi id của user thôi (memberIds).
-   */
 
-  const FE_cardMembers = board?.FE_allUsers?.filter((user) => cardMemberIds.includes(user._id))
+  const boardUsers = board?.FE_allUsers ?? []
+  const cardMembers = boardUsers.filter((user) => cardMemberIds.includes(user._id))
 
   const handleUpdateCardMembers = (user) => {
-    // Tạo một biến incomingMemberInfo để gửi cho BE, với 2 thông tin chính là userId và action (add hoặc remove)
     const incomingMemberInfo = {
       userId: user._id,
       action: cardMemberIds.includes(user._id)
@@ -43,11 +34,9 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
     onUpdateCardMembers(incomingMemberInfo)
   }
 
-  // Lưu ý ở đây chúng ta không dùng Component AvatarGroup của MUI bởi nó không hỗ trợ tốt trong việc chúng ta cần custom & trigger xử lý phần tử tính toán cuối, đơn giản là cứ dùng Box và CSS - Style đám Avatar cho chuẩn kết hợp tính toán một chút thôi.
   return (
     <Box sx={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-      {/* Hiển thị các user là thành viên của card */}
-      {FE_cardMembers.map((user) => (
+      {cardMembers.map((user) => (
         <Tooltip title={user.displayName} key={user._id}>
           <Avatar
             sx={{ width: 34, height: 34, cursor: 'pointer' }}
@@ -57,7 +46,6 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
         </Tooltip>
       ))}
 
-      {/* Nút này để mở popover thêm member */}
       <Tooltip title="Add new member">
         <Box
           aria-describedby={popoverId}
@@ -85,7 +73,6 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
         </Box>
       </Tooltip>
 
-      {/* Khi Click vào + ở trên thì sẽ mở popover hiện toàn bộ users trong board để người dùng Click chọn thêm vào card  */}
       <Popover
         id={popoverId}
         open={isOpenPopover}
@@ -94,9 +81,8 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       >
         <Box sx={{ p: 2, maxWidth: '260px', display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-          {board?.FE_allUsers?.map((user) => (
+          {boardUsers.map((user) => (
             <Tooltip title={user.displayName} key={user._id}>
-              {/* Cách làm Avatar kèm badge icon: https://mui.com/material-ui/react-avatar/#with-badge */}
               <Badge
                 sx={{ cursor: 'pointer' }}
                 overlap="rectangular"

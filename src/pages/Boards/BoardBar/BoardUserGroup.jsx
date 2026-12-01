@@ -21,19 +21,15 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
   return (
     <Box sx={{ display: 'flex', gap: '4px' }}>
       {/* Hiển thị giới hạn số lượng user theo số limit */}
-      {boardUsers.map((user, index) => {
-        if (index < limit) {
-          return (
-            <Tooltip title={user?.displayName} key={user?._id}>
-              <Avatar
-                sx={{ width: 34, height: 34, cursor: 'pointer' }}
-                alt={user?.displayName}
-                src={user?.avatar}
-              />
-            </Tooltip>
-          )
-        }
-      })}
+      {boardUsers.slice(0, limit).map((user) => (
+        <Tooltip title={user?.displayName} key={user?._id}>
+          <Avatar
+            sx={{ width: 34, height: 34, cursor: 'pointer' }}
+            alt={user?.displayName}
+            src={user?.avatar}
+          />
+        </Tooltip>
+      ))}
 
       {/* Nếu số lượng users nhiều hơn limit thì hiện thêm +number */}
       {boardUsers.length > limit && (

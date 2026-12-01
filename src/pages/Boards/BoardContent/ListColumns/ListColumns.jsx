@@ -11,25 +11,17 @@ import TextField from '@mui/material/TextField'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 
 import { createNewColumnAPI } from '~/apis'
-import { generatePlaceholderCard } from '~/utils/formatters'
+import { addColumnToBoard } from '~/redux/activeBoard/activeBoardSlice'
 
-import {
-  updateCurrentActiveBoard,
-  selectCurrentActiveBoard,
-} from '~/redux/activeBoard/activeBoardSlice'
+import { useDispatch } from 'react-redux'
 
-import { useDispatch, useSelector } from 'react-redux'
-
-import { cloneDeep } from 'lodash'
-
-function ListColumns({ columns }) {
+function ListColumns({ boardId, columns }) {
   const dispatch = useDispatch()
-  const board = useSelector(selectCurrentActiveBoard)
 
   const [openNewColumnForm, setOpenNewColumnForm] = useState(false)
   const [newColumnTitle, setNewColumnTitle] = useState('')
 
-  const toggleOpenNewColumnForm = () => setOpenNewColumnForm(!openNewColumnForm)
+  const toggleOpenNewColumnForm = () => setOpenNewColumnForm((open) => !open)
 
   const addNewColumn = async () => {
     if (!newColumnTitle) {
@@ -37,48 +29,20 @@ function ListColumns({ columns }) {
       return
     }
 
-    // Tạo dữ liệu Column để gọi API
-    const newColumnData = {
-      title: newColumnTitle,
+    try {
+      const column = await createNewColumnAPI({ title: newColumnTitle, boardId })
+      dispatch(addColumnToBoard(column))
+      setOpenNewColumnForm(false)
+      setNewColumnTitle('')
+    } catch {
+      // Axios displays the request error. Keep the form open for retry.
     }
-
-    // Gọi API tạo mới Column và làm lại dữ liệu State Board
-    const createdColumn = await createNewColumnAPI({
-      ...newColumnData,
-      boardId: board._id,
-    })
-
-    // Khi tạo Column mới thì nó cũng chưa có card nên cũng cần xử lí vấn đề kéo thả vào một column rỗng
-    createdColumn.cards = [generatePlaceholderCard(createdColumn)]
-    createdColumn.cardOrderIds = [generatePlaceholderCard(createdColumn)._id]
-
-    // Cập nhật state board
-    //Lỗi object is not extensible bời dù đã copy/clone ra giá trị NewBoard nhưng bản chất của spread operator là Shallow Copy/Clone, nên dính phải rules Immutability trong Redux Toolkit không được dùng hàm PUSH (sửa giá trị mảng trực tiếp), cách đơn giản nhanh gọn nhất ở trường hợp này là dung tới Deep Copty/Clone toàn bộ cái Board cho dễ hiểu và clone ngắn gọn
-    // https://redux-toolkit.js.org/usage/immer-reducers
-    // https://www.javascripttutorial.net/object/3-ways-to-copy-objects-in-javascript/
-
-    // const newBoard = { ...board }
-    const newBoard = cloneDeep(board)
-    newBoard.columns.push(createdColumn)
-    newBoard.columnOrderIds.push(createdColumn._id)
-    dispatch(updateCurrentActiveBoard(newBoard))
-
-    // Đóng lại trạng thái thêm Column và clear input
-    toggleOpenNewColumnForm()
-    setNewColumnTitle('')
   }
 
-  /**
-   * Thằng SortableContext yêu cầu items là một mảng dạng ['id-1', 'id-2',...]
-   * chứ không phải [{id: 'id-1'}, {id: 'id-2'},...]
-   * Nếu không đúng thì vẫn kéo thả được nhưng không có animation
-   */
-
   return (
-    <SortableContext items={columns?.map((c) => c._id)} strategy={horizontalListSortingStrategy}>
+    <SortableContext items={columns.map((c) => c._id)} strategy={horizontalListSortingStrategy}>
       <Box
         sx={{
-          pgColor: 'inherit',
           width: '100%',
           height: '100%',
           display: 'flex',
@@ -87,7 +51,7 @@ function ListColumns({ columns }) {
           '&::-webkit-scrollbar-track': { m: 2 },
         }}
       >
-        {columns?.map((column) => (
+        {columns.map((column) => (
           <Column key={column._id} column={column} />
         ))}
         {/* Box add new column CTA */}
@@ -119,8 +83,6 @@ function ListColumns({ columns }) {
         ) : (
           <Box
             sx={{
-              minWith: '250px',
-              maxWith: '250px',
               mx: 2,
               p: 1,
               borderRadius: '6px',

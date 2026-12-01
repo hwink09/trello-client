@@ -22,11 +22,9 @@ function AccountTab() {
   const dispatch = useDispatch()
   const currentUser = useSelector(selectCurrentUser)
 
-  // Những thông tin của user để init vào form (key tương ứng với register phía dưới Field)
   const initialGeneralForm = {
     displayName: currentUser?.displayName,
   }
-  // Sử dụng defaultValues để set giá trị mặc định cho các field cần thiết
   const {
     register,
     handleSubmit,
@@ -37,9 +35,7 @@ function AccountTab() {
 
   const submitChangeGeneralInformation = (data) => {
     const { displayName } = data
-    // Nếu không có sự thay đổi gì về displayname thì không làm gì cả
     if (displayName === currentUser?.displayName) return
-    // Gọi API...
     toast
       .promise(dispatch(updateUserAPI({ displayName })), {
         pending: 'Updating...',
@@ -51,35 +47,24 @@ function AccountTab() {
       })
   }
 
-  const uploadAvatar = (e) => {
-    // Lấy file thông qua e.target?.files[0] và validate nó trước khi xử lý
-    // console.log('e.target?.files[0]: ', e.target?.files[0])
-    const error = singleFileValidator(e.target?.files[0])
+  const uploadAvatar = (event) => {
+    const input = event.currentTarget
+    const file = input.files[0]
+    if (!file) return
+    const error = singleFileValidator(file)
     if (error) {
       toast.error(error)
       return
     }
 
-    // Sử dụng FormData để xử lý dữ liệu liên quan tới file khi gọi API
-    let reqData = new FormData()
-    reqData.append('avatar', e.target?.files[0])
-    // Cách để log được dữ liệu thông qua FormData
-    // console.log('reqData: ', reqData)
-    // for (const value of reqData.values()) {
-    //   console.log('reqData Value: ', value)
-    // }
-
-    toast
-      .promise(dispatch(updateUserAPI(reqData)), {
-        pending: 'Updating...',
-      })
-      .then((res) => {
-        if (!res.error) {
-          toast.success('Update general information successfully!')
-        }
-        // Lưu ý: dù có lỗi hay không cũng phải clear giá trị của input file để có thể upload lại file khác
-        e.target.value = ''
-      })
+    const data = new FormData()
+    data.append('avatar', file)
+    toast.promise(dispatch(updateUserAPI(data)), { pending: 'Updating...' }).then((result) => {
+      if (updateUserAPI.fulfilled.match(result)) {
+        toast.success('Update general information successfully!')
+      }
+      input.value = ''
+    })
   }
 
   return (

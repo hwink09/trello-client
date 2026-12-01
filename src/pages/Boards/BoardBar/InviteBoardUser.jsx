@@ -13,10 +13,6 @@ import { inviteUserToBoardAPI } from '~/apis'
 import { socketIoInstance } from '~/socketClient'
 
 function InviteBoardUser({ boardId }) {
-  /**
-   * Xử lý Popover để ẩn hoặc hiện một popup nhỏ, tương tự docs để tham khảo ở đây:
-   * https://mui.com/material-ui/react-popover/
-   */
   const [anchorPopoverElement, setAnchorPopoverElement] = useState(null)
   const isOpenPopover = Boolean(anchorPopoverElement)
   const popoverId = isOpenPopover ? 'invite-board-user-popover' : undefined
@@ -34,14 +30,14 @@ function InviteBoardUser({ boardId }) {
   const submitInviteUserToBoard = (data) => {
     const { inviteeEmail } = data
 
-    // Gọi API mời user vào board
-    inviteUserToBoardAPI({ inviteeEmail, boardId }).then((invitation) => {
-      // Clear thẻ input sử dụng react-hook-form bằng setValue và đóng popover
-      setValue('inviteeEmail', null)
-      setAnchorPopoverElement(null)
-      // Mời người dùng vào board xong thì cũng sẽ gửi/emit socket lên server (real-time)
-      socketIoInstance.emit('FE_USER_INVITED_TO_BOARD', { invitation })
-    })
+    inviteUserToBoardAPI({ inviteeEmail, boardId })
+      .then((invitation) => {
+        setValue('inviteeEmail', '')
+        setAnchorPopoverElement(null)
+        // Relay the saved invitation so the recipient sees it without reloading.
+        socketIoInstance.emit('FE_USER_INVITED_TO_BOARD', { invitation })
+      })
+      .catch(() => {})
   }
 
   return (
@@ -58,7 +54,6 @@ function InviteBoardUser({ boardId }) {
         </Button>
       </Tooltip>
 
-      {/* Khi Click vào butotn Invite ở trên thì sẽ mở popover */}
       <Popover
         id={popoverId}
         open={isOpenPopover}
@@ -69,7 +64,11 @@ function InviteBoardUser({ boardId }) {
       >
         <form onSubmit={handleSubmit(submitInviteUserToBoard)} style={{ width: '320px' }}>
           <Box sx={{ p: '15px 20px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="span" sx={{ fontWeight: 'bold', fontSize: '16px' }}>
+            <Typography
+              component="span"
+              variant="inherit"
+              sx={{ fontWeight: 'bold', fontSize: '16px' }}
+            >
               Invite User To This Board!
             </Typography>
             <Box>

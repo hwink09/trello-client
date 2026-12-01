@@ -35,8 +35,7 @@ function LoginForm() {
     formState: { errors },
   } = useForm()
 
-  let [searchParams] = useSearchParams()
-  // const registeredEmail = searchParams.get('registeredEmail')
+  const [searchParams] = useSearchParams()
   const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
@@ -92,7 +91,8 @@ function LoginForm() {
               <Alert severity="success" sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}>
                 Your email&nbsp;
                 <Typography
-                  variant="span"
+                  component="span"
+                  variant="inherit"
                   sx={{ fontWeight: 'bold', '&:hover': { color: '#fdba26' } }}
                 >
                   {verifiedEmail}
@@ -102,31 +102,11 @@ function LoginForm() {
                 Now you can login to enjoy our services! Have a good day!
               </Alert>
             )}
-
-            {/* Email verification disabled */}
-            {/*
-            {registeredEmail && (
-              <Alert
-                severity="info"
-                sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}
-              >
-                An email has been sent to&nbsp;
-                <Typography
-                  variant="span"
-                  sx={{ fontWeight: 'bold', '&:hover': { color: '#fdba26' } }}
-                >
-                  {registeredEmail}
-                </Typography>
-                <br />
-                Please check and verify your account before logging in!
-              </Alert>
-            )}
-            */}
           </Box>
           <Box sx={{ padding: '0 1em 1em 1em' }}>
             <Box sx={{ marginTop: '1em' }}>
               <TextField
-                autoComplete="nope"
+                autoComplete="username"
                 autoFocus
                 fullWidth
                 label="Enter Email..."
@@ -148,6 +128,7 @@ function LoginForm() {
               <TextField
                 fullWidth
                 label="Enter Password..."
+                autoComplete="current-password"
                 type="password"
                 variant="outlined"
                 error={!!errors['password']}

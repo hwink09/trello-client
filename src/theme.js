@@ -6,8 +6,8 @@ const BOARD_CONTENT_HEIGHT = `calc(100vh - ${APP_BAR_HEIGHT} - ${BOARD_BAR_HEIGH
 const COLUMN_HEADER_HEIGHT = '50px'
 const COLUMN_FOOTER_HEIGHT = '56px'
 
-// Create a theme instance
 const theme = createTheme({
+  // Use the same attribute for generated light and dark CSS variables and the active scheme.
   cssVariables: { colorSchemeSelector: '[data-mui-color-scheme="%s"]' },
   trello: {
     appBarHeight: APP_BAR_HEIGHT,
@@ -37,41 +37,6 @@ const theme = createTheme({
             backgroundColor: 'white',
           },
         },
-      },
-    },
-  },
-  MuiButton: {
-    styleOverrides: {
-      root: {
-        textTransform: 'none',
-        borderWidth: '0.5px',
-        // '&:hover': {
-        //   borderWidth: '1px',
-        // },
-      },
-    },
-  },
-  MuiInputLabel: {
-    styleOverrides: {
-      root: { fontSize: '0.875 rem' },
-    },
-  },
-  MuiTypography: {
-    styleOverrides: {
-      root: {
-        '&.MuiTypography-body1': {
-          fontSize: '0.875rem',
-        },
-      },
-    },
-  },
-  MuiOutlinedInput: {
-    styleOverrides: {
-      root: {
-        fontSize: '0.875rem',
-        '& fieldset': { borderWidth: '0.5px !important' },
-        '&:hover fieldset': { borderWidth: '1px !important' },
-        '&.Mui-focused fieldset': { borderWidth: '1px !important' },
       },
     },
   },
