@@ -19,6 +19,3 @@ export const socketIoInstance = io(API_ROOT, {
   reconnectionDelayMax: 5000,
   reconnectionAttempts: 5,
 })
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Cấu hình socket.io client và export ra biến socketIoInstance

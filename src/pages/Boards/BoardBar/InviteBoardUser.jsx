@@ -111,8 +111,3 @@ function InviteBoardUser({ boardId }) {
 }
 
 export default InviteBoardUser
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Gọi API mời user vào board
-
-// Clear thẻ input sử dụng react-hook-form bằng setValue và đóng popover

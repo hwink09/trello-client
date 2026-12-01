@@ -50,6 +50,3 @@ function App() {
 }
 
 export default App
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-/* <Outlet/> của react-router-dom sẽ chạy vào các child route trong này */

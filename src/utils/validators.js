@@ -21,6 +21,3 @@ export const singleFileValidator = (file) => {
   }
   return null
 }
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Liên quan đến Validate File2

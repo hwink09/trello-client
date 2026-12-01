@@ -115,11 +115,3 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
 }
 
 export default CardUserGroup
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-/**
- * Thành viên trong card phải là tập con của thành viên trong board
- * vì thế dựa vào mảng board.FE_allUsers và card.memberIds rồi tạo ra mảng FE_cardMembers chứa đủ thông tin của user để hiện thị ra ngoài giao diện, bời vì trong card nó chỉ lưu mỗi id của user thôi (memberIds).
- */
-
-/* Hiển thị các user là thành viên của card */

@@ -33,6 +33,3 @@ function Auth({ register = false }) {
 }
 
 export default Auth
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// console.log(location)

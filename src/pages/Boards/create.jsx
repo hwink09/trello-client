@@ -244,6 +244,3 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
 }
 
 export default SidebarCreateBoardModal
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// const { title, description, type } = data

@@ -55,12 +55,3 @@ function ToggleFocusInput({ value, onChangedValue, inputFontSize = '16px', ...pr
 }
 
 export default ToggleFocusInput
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Blur là khi chúng ta không còn Focus vào phần tử nữa thì sẽ trigger hành động ở đây.
-
-// Support Trim cái dữ liệu State inputValue cho đẹp luôn sau khi blur ra ngoài
-
-// Nếu giá trị không có gì thay đổi hoặc Nếu user xóa hết nội dung thì set lại giá trị gốc ban đầu theo value từ props và return luôn không làm gì thêm
-
-// Khi giá trị có thay đổi ok thì gọi lên func ở Props cha để xử lý (gửi giá trị đã trim)

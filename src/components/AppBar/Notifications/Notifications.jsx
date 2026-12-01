@@ -206,17 +206,3 @@ function Notifications() {
 }
 
 export default Notifications
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Tạo func xử lí khi nhận được sự kiện real-time từ socket.io
-// https://socket.io/how-to/use-with-react
-
-// Nếu user hiện tại trong redux chính là invitee trong bản ghi invitation
-
-// Lăng nghe sự kiện real-time từ server gửi về khi có lời mời mới
-
-// Hàm cập nhật trạng thái lời mời board invitation
-
-/* Khi Status của thông báo này là PENDING thì sẽ hiện 2 Button */
-
-/* Cái đường kẻ Divider sẽ không cho hiện nếu là phần tử cuối */

@@ -52,15 +52,3 @@ export const selectCurrentUser = (state) => {
 }
 
 export const userReducer = userSlice.reducer
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Khơi tạo giá trị của một cái Slice trong Redux
-
-// Khởi tạo một cái Slice trong kho lưu trữ - Redux Store
-
-// Reducers: Nơi xử lý dữ liệu đồng bộ
-
-// Actions: Là nơi dành cho các Components bên dưới gọi bằng dispatch() tới nó để cặp nhật lại dữ liệu thông qua reducer(chạy đồng bộ)
-// Để ý ở trên thì không thấy properties actions đâu cả, bởi vì những cái action này đơn giản là được thằng redux tạo tự động theo tên của reducer
-
-// export const {  } = userSlice.actions

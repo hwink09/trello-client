@@ -107,14 +107,3 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
 }
 
 export default CardActivitySection
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Bắt hành động người dùng nhấn phím Enter && không phải hành động Shift + Enter
-
-// Thêm dòng này để khi Enter không bị nhảy dòng
-
-// Nếu không có giá trị gì thì return không làm gì cả
-
-// Tạo một biến commend data để gửi api
-
-// Gọi lên ở component cha để xử lí

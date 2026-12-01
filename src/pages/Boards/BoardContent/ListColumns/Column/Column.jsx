@@ -323,37 +323,3 @@ function Column({ column }) {
 }
 
 export default Column
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Tạo dữ liệu Card để gọi API
-
-// Gọi API tạo mới Card và làm lại dữ liệu State Board
-
-// Cập nhật state board
-
-// Nếu column rỗng (bản chất nó đang chứa placeholder-card)
-
-// Ngược lại, column đã có data thì push vào cuối mảng
-
-// Đóng lại trạng thái thêm Card và clear input
-
-// Xử lí xóa Col và Cards bên trong nó
-
-// confirmationText: 'Confirm',
-// cancellationText: 'Cancel',
-
-// allowClose: false,
-// dialogProps: { maxWidth: 'lg' },
-// cancellationButtonProps: { color: 'primary' },
-// confirmationButtonProps: { color: 'success', variant: 'outlined' },
-
-// description:
-//   'Phải nhập chữ hwinkdev thì mới được confirm =))',
-// confirmationKeyword: 'hwinkdev',
-
-// update cho chuẩn dữ liệu state board
-// Tương tụ đoạn xử lí chỗ hàm moveColumns nên không ảnh hưởng Redux Toolkit Immutability
-
-// Gọi API xử lí phía BE
-
-// Gọi API update column và xử lí dữ liệu board trong redux

@@ -59,6 +59,3 @@ createRoot(document.getElementById('root')).render(
     </PersistGate>
   </Provider>,
 )
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// InjectStore: khi cần sử dụng biến redux ở các file ngoài phạm vi component

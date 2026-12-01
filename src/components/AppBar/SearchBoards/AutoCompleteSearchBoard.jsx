@@ -137,21 +137,3 @@ function AutoCompleteSearchBoard() {
 }
 
 export default AutoCompleteSearchBoard
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Xử lý việc nhận data nhập vào từ input sau đó gọi API để lấy kết quả về (cần cho vào useDebounceFn như bên dưới)
-
-// Dùng createSearchParams của react-router-dom để tạo một cái searchPath chuẩn với q[title] để gọi lên API
-
-// TODO: Gọi API với searchPath và searchValue
-
-// Gọi API...
-
-// Bọc hàm handleInputSearchChange vào useDebounceFn để tránh việc spam gọi API khi gõ chữ
-
-// Khi chúng ta select chọn một cái board cụ thể thì sẽ điều hướng tới board đó luôn
-
-// Phải kiểm tra nếu tồn tại một cái board cụ thể được select thì mới gọi điều hướng - navigate
-// TODO: Implement navigation logic
-
-// onInputChange sẽ chạy khi gõ nội dung vào thẻ input, cần làm debounce để tránh việc bị spam gọi API

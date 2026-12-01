@@ -336,10 +336,3 @@ function ActiveCard() {
 }
 
 export default ActiveCard
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Sử dụng onClose trong trường hợp muốn đóng Modal bằng nút ESC hoặc click ra ngoài Modal
-
-/* Feature 05: Xử lý hành động bản thân user tự join vào card */
-/* Nếu user đăng nhập hiện tại chưa thuộc mảng memberIds của card thì mới hiện nút Join */
-/* Khi click vào nút Join thì luôn là hành động ADD */

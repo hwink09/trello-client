@@ -44,8 +44,3 @@ const theme = createTheme({
 })
 
 export default theme
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// '&:hover': {
-//   borderWidth: '1px',
-// },

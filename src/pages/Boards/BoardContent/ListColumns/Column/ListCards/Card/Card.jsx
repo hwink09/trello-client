@@ -81,11 +81,3 @@ function Card({ card }) {
 }
 
 export default Card
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Cập nhật data cho active card trong redux
-
-// Mở modal Active Card trong redux
-
-// overflow: card?.FE_PlaceholderCard ? 'hidden' : 'unset',
-// height: card?.FE_PlaceholderCard ? '0px' : 'unset',

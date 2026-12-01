@@ -69,16 +69,3 @@ export const { addNotification } = notificationsSlice.actions
 export const selectCurrentNotifications = (state) => state.notifications.currentNotifications
 
 export const notificationsReducer = notificationsSlice.reducer
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-// Khởi tạo một Slice trong Redux
-
-// Thêm một thông báo mới vào currentNotifications
-
-// unshift() để thêm vào đầu mảng
-
-// Đảo ngược lại mảng invitation để hiện thông báo mới nhất lên đầu
-
-// Cập nhật lại dữ liệu boardInvitation trong currentNotifications
-
-// Action creators được tạo tự động dựa trên reducers đã khai báo

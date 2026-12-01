@@ -81,21 +81,3 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
 }
 
 export default CardDescriptionMdEditor
-
-// Ghi chú từ trước Phase 04 về phiên bản cũ.
-/**
- * Vài ví dụ Markdown từ lib
- * https://codesandbox.io/embed/markdown-editor-for-react-izdd6?fontsize=14&hidenavigation=1&theme=dark
- */
-
-// Lấy giá trị 'dark', 'light' hoặc 'system' mode từ MUI để support phần Markdown bên dưới: data-color-mode={mode}
-// https://www.npmjs.com/package/@uiw/react-md-editor#support-dark-modenight-mode
-
-// State xử lý chế độ Edit và chế độ View
-
-// State xử lý giá trị markdown khi chỉnh sửa ở chế độ Edit (ở đây chúng ta sẽ không dùng trực tiếp prop cardDescriptionProp để tránh việc mất dữ liệu khi đang edit mà prop này thay đổi từ bên ngoài truyền vào)
-
-// https://www.npmjs.com/package/@uiw/react-md-editor#security
-
-// Có 3 giá trị để set tùy nhu cầu ['edit', 'live', 'preview']
-// hideToolbar={true}
