@@ -2,6 +2,12 @@ import { toast } from 'react-toastify'
 import authorizeAxiosInstance from '~/utils/authorizeAxios'
 import { API_ROOT } from '~/utils/constants'
 
+/**
+ * Tất cả function bên dưới sẽ chỉ request và lấy data luôn, mà không có try catch hay then catch gì để bắt lỗi
+ * Lí do vì ở Front-end không cần thiết làm như vậy đối với mọi request và bởi nó sẽ gây ra việc dư thừa code catch lõi quá nhiều
+ * Giải pháp clean code gọn gàng là sẽ catch lỗi tập trung tại một nơi bằng cách vận dụng Intercaptors
+ * Hiểu đơn giản Intercaptors là cách mà chúng ta đánh chặn vào giữa request hoặc response để xử lí logic mà chúng ta muốn
+ */
 /** Boards */
 export const createNewBoardAPI = async (data) => {
   const res = await authorizeAxiosInstance.post(`${API_ROOT}/v1/boards`, data)

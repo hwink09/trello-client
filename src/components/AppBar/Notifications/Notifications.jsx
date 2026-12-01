@@ -37,6 +37,7 @@ function Notifications() {
 
   const handleClickNotificationIcon = (event) => {
     setAnchorEl(event.currentTarget)
+    // Khi click vào icon thông báo thì sẽ reset trạng thái thông báo mới
     setNewNotification(false)
   }
   const handleClose = () => {
@@ -46,7 +47,9 @@ function Notifications() {
   const [newNotification, setNewNotification] = useState(false)
 
   const userId = useSelector((state) => selectCurrentUser(state)?._id)
+  // Lấy dữ liệu currentNotifications từ redux
   const notifications = useSelector(selectCurrentNotifications)
+  // Fetch lại danh sách các lời mời invitation
   const dispatch = useDispatch()
 
   useEffect(() => {
@@ -55,11 +58,14 @@ function Notifications() {
 
     const onReceiveInvitation = (invitation) => {
       if (invitation?.inviteeId === userId) {
+        // 1. Thêm bảng ghi invitation mới nhận được vào redux
         dispatch(addNotification(invitation))
+        // 2. Cập nhật trạng thái có thông báo mới
         setNewNotification(true)
       }
     }
     socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
+    // Cleanup function để huỷ lắng nghe sự kiện khi component unmount
     return () => {
       request.abort()
       socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
@@ -126,6 +132,7 @@ function Notifications() {
                   gap: 1,
                 }}
               >
+                {/* Nội dung của thông báo */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Box>
                     <GroupAddIcon fontSize="small" />
@@ -170,6 +177,7 @@ function Notifications() {
                   </Box>
                 )}
 
+                {/* Khi Status của thông báo này là ACCEPTED hoặc REJECTED thì sẽ hiện thông tin đó lên */}
                 <Box
                   sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-end' }}
                 >
@@ -181,6 +189,7 @@ function Notifications() {
                   )}
                 </Box>
 
+                {/* Thời gian của thông báo */}
                 <Box sx={{ textAlign: 'right' }}>
                   <Typography component="span" variant="inherit" sx={{ fontSize: '13px' }}>
                     {moment(notification.createdAt).format('llll')}
@@ -197,3 +206,17 @@ function Notifications() {
 }
 
 export default Notifications
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Tạo func xử lí khi nhận được sự kiện real-time từ socket.io
+// https://socket.io/how-to/use-with-react
+
+// Nếu user hiện tại trong redux chính là invitee trong bản ghi invitation
+
+// Lăng nghe sự kiện real-time từ server gửi về khi có lời mời mới
+
+// Hàm cập nhật trạng thái lời mời board invitation
+
+/* Khi Status của thông báo này là PENDING thì sẽ hiện 2 Button */
+
+/* Cái đường kẻ Divider sẽ không cho hiện nếu là phần tử cuối */

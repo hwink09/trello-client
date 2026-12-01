@@ -8,10 +8,14 @@ import theme from '~/theme'
 
 import { ToastContainer } from 'react-toastify'
 
+// Cấu hình MUI Dialog
 import { ConfirmProvider } from 'material-ui-confirm'
+// Cấu hình Redux Store
 import { Provider } from 'react-redux'
 import { store } from '~/redux/store'
+// Cấu hình React-router-dom với BrowserRouter
 import { BrowserRouter } from 'react-router-dom'
+// Cấu hình Redux Persist
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistStore } from 'redux-persist'
 import { setUnauthorizedHandler } from '~/utils/authorizeAxios'
@@ -55,3 +59,6 @@ createRoot(document.getElementById('root')).render(
     </PersistGate>
   </Provider>,
 )
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// InjectStore: khi cần sử dụng biến redux ở các file ngoài phạm vi component

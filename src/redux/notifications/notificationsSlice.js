@@ -2,11 +2,13 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import authorizeAxiosInstance from '~/utils/authorizeAxios'
 import { API_ROOT } from '~/utils/constants'
 
+// Khởi tạo giá trị của một Slice trong Redux
 const initialState = {
   currentNotifications: [],
   currentUserId: null,
 }
 
+// Các hành động gọi API (bất đồng bộ) và cập nhật dữ liệu vào redux, dùng createAsyncThunk đi kèm với extraReducers
 export const fetchInvitationsAPI = createAsyncThunk(
   'notifications/fetchInvitationsAPI',
   async (_, { signal }) => {
@@ -36,6 +38,7 @@ const notificationsSlice = createSlice({
       }
     },
   },
+  // Extra reducers để xử lí các hành động bất đồng bộ (gọi API)
   extraReducers: (builder) => {
     builder.addCase(fetchInvitationsAPI.pending, (state, { meta }) => {
       if (state.currentUserId !== meta.arg) state.currentNotifications = []
@@ -62,6 +65,20 @@ const notificationsSlice = createSlice({
 
 export const { addNotification } = notificationsSlice.actions
 
+// Selector để lấy dữ liệu từ Redux store
 export const selectCurrentNotifications = (state) => state.notifications.currentNotifications
 
 export const notificationsReducer = notificationsSlice.reducer
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Khởi tạo một Slice trong Redux
+
+// Thêm một thông báo mới vào currentNotifications
+
+// unshift() để thêm vào đầu mảng
+
+// Đảo ngược lại mảng invitation để hiện thông báo mới nhất lên đầu
+
+// Cập nhật lại dữ liệu boardInvitation trong currentNotifications
+
+// Action creators được tạo tự động dựa trên reducers đã khai báo

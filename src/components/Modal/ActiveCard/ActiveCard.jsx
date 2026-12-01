@@ -64,6 +64,9 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   },
 }))
 
+/**
+ * Note: Modal là một low-component mà bọn MUI sử dụng bên trong những thứ như Dialog, Drawer, Menu, Popover. Ở đây dĩ nhiên chúng ta có thể sử dụng Dialog cũng không thành vấn đề gì, nhưng sẽ sử dụng Modal để dễ linh hoạt tùy biến giao diện từ con số 0 cho phù hợp với mọi nhu cầu nhé.
+ */
 function ActiveCard() {
   const dispatch = useDispatch()
   const activeCard = useSelector(selectCurrentActiveCard)
@@ -71,15 +74,20 @@ function ActiveCard() {
 
   if (!activeCard || !currentUser) return null
 
+  // const [isOpen, setIsOpen] = useState(true)
+  // const handleOpenModal = () => setIsOpen(true)
   const handleCloseModal = () => {
     dispatch(clearAndHideCurrentActiveCard())
   }
 
+  // Function dùng chung cho các trường hợp update card title, description, cover, comment, ...
   const callAPIUpdateCard = async (updateData) => {
     const updatedCard = await updateCardDetailsAPI(activeCard._id, updateData)
 
     // Keep the open modal and its card on the board in sync with the server response.
+    // B1: Cập nhật lại cái card đang active trong modal hiện tại
     dispatch(updateCurrentActiveCard(updatedCard))
+    // B2: Cập nhật lại cái bảng ghi card trong cái activeBoard (nested data)
     dispatch(updateCardInBoard(updatedCard))
 
     return updatedCard
@@ -161,6 +169,7 @@ function ActiveCard() {
         <Box sx={{ mb: 1, mt: -3, pr: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CreditCardIcon />
 
+          {/* Feature 01: Xử lý tiêu đề của Card */}
           <ToggleFocusInput
             inputFontSize="22px"
             value={activeCard.title}
@@ -176,6 +185,7 @@ function ActiveCard() {
                 Members
               </Typography>
 
+              {/* Feature 02: Xử lý các thành viên của Card */}
               <CardUserGroup
                 cardMemberIds={activeCard.memberIds ?? []}
                 onUpdateCardMembers={onUpdateCardMembers}
@@ -194,6 +204,7 @@ function ActiveCard() {
                 </Typography>
               </Box>
 
+              {/* Feature 03: Xử lý mô tả của Card */}
               <CardDescriptionMdEditor
                 cardDescriptionProp={activeCard.description}
                 handleUpdateCardDescription={onUpdateCardDescription}
@@ -212,6 +223,7 @@ function ActiveCard() {
                 </Typography>
               </Box>
 
+              {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
               <CardActivitySection
                 cardComments={activeCard.comments ?? []}
                 onAddCardComment={onAddCardComment}
@@ -240,6 +252,7 @@ function ActiveCard() {
                 </SidebarItem>
               )}
 
+              {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
               <SidebarItem className="active" component="label">
                 <ImageOutlinedIcon fontSize="small" />
                 Cover
@@ -323,3 +336,10 @@ function ActiveCard() {
 }
 
 export default ActiveCard
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Sử dụng onClose trong trường hợp muốn đóng Modal bằng nút ESC hoặc click ra ngoài Modal
+
+/* Feature 05: Xử lý hành động bản thân user tự join vào card */
+/* Nếu user đăng nhập hiện tại chưa thuộc mảng memberIds của card thì mới hiện nút Join */
+/* Khi click vào nút Join thì luôn là hành động ADD */

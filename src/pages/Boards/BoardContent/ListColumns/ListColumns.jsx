@@ -39,6 +39,11 @@ function ListColumns({ boardId, columns }) {
     }
   }
 
+  /**
+   * Thằng SortableContext yêu cầu items là một mảng dạng ['id-1', 'id-2',...]
+   * chứ không phải [{id: 'id-1'}, {id: 'id-2'},...]
+   * Nếu không đúng thì vẫn kéo thả được nhưng không có animation
+   */
   return (
     <SortableContext items={columns.map((c) => c._id)} strategy={horizontalListSortingStrategy}>
       <Box
@@ -145,3 +150,19 @@ function ListColumns({ boardId, columns }) {
 }
 
 export default ListColumns
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Tạo dữ liệu Column để gọi API
+
+// Gọi API tạo mới Column và làm lại dữ liệu State Board
+
+// Khi tạo Column mới thì nó cũng chưa có card nên cũng cần xử lí vấn đề kéo thả vào một column rỗng
+
+// Cập nhật state board
+//Lỗi object is not extensible bời dù đã copy/clone ra giá trị NewBoard nhưng bản chất của spread operator là Shallow Copy/Clone, nên dính phải rules Immutability trong Redux Toolkit không được dùng hàm PUSH (sửa giá trị mảng trực tiếp), cách đơn giản nhanh gọn nhất ở trường hợp này là dung tới Deep Copty/Clone toàn bộ cái Board cho dễ hiểu và clone ngắn gọn
+// https://redux-toolkit.js.org/usage/immer-reducers
+// https://www.javascripttutorial.net/object/3-ways-to-copy-objects-in-javascript/
+
+// const newBoard = { ...board }
+
+// Đóng lại trạng thái thêm Column và clear input

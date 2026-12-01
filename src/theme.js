@@ -6,6 +6,7 @@ const BOARD_CONTENT_HEIGHT = `calc(100vh - ${APP_BAR_HEIGHT} - ${BOARD_BAR_HEIGH
 const COLUMN_HEADER_HEIGHT = '50px'
 const COLUMN_FOOTER_HEIGHT = '56px'
 
+// Create a theme instance
 const theme = createTheme({
   // Use the same attribute for generated light and dark CSS variables and the active scheme.
   cssVariables: { colorSchemeSelector: '[data-mui-color-scheme="%s"]' },
@@ -43,3 +44,8 @@ const theme = createTheme({
 })
 
 export default theme
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// '&:hover': {
+//   borderWidth: '1px',
+// },

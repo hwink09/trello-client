@@ -87,9 +87,13 @@ function Column({ column }) {
 
   const dndKitColumnStyles = {
     // Translate keeps the dragged column from stretching to match the target.
+    // touchAction: 'none',
+    // Nếu sử dụng CSS.Transform như docs sẽ bị lõi kiểu stretch
+    // https://github.com/clauderic/dnd-kit/issues/117
     transform: CSS.Translate.toString(transform),
     transition,
     // Use the full board height for drops while keeping drag listeners on the visible column.
+    // Chiều cao phải luôn max 100% vì nếu không sẽ bị lỗi lúc kéo column ngắn qua column dài thì phải kéo ở khu vực giữa rất khó chịu. Lưu ý lúc này phải kết hợp với {...listeners} nằm ở Box chứ không phải div ngoài cùng để tránh trường hợp kéo vào vùng xung quanh
     height: '100%',
     opacity: isDragging ? 0.7 : undefined,
   }
@@ -100,6 +104,7 @@ function Column({ column }) {
   const handleClose = () => setAnchorEl(null)
 
   const menuId = `column-${column._id}-menu`
+  // Phải bọc div ở đây vì vấn đề chiều cao của column khi kéo thả sẽ có bug kiểu kiểu flickering
   return (
     <div ref={setNodeRef} style={dndKitColumnStyles} {...attributes}>
       <Box
@@ -318,3 +323,37 @@ function Column({ column }) {
 }
 
 export default Column
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Tạo dữ liệu Card để gọi API
+
+// Gọi API tạo mới Card và làm lại dữ liệu State Board
+
+// Cập nhật state board
+
+// Nếu column rỗng (bản chất nó đang chứa placeholder-card)
+
+// Ngược lại, column đã có data thì push vào cuối mảng
+
+// Đóng lại trạng thái thêm Card và clear input
+
+// Xử lí xóa Col và Cards bên trong nó
+
+// confirmationText: 'Confirm',
+// cancellationText: 'Cancel',
+
+// allowClose: false,
+// dialogProps: { maxWidth: 'lg' },
+// cancellationButtonProps: { color: 'primary' },
+// confirmationButtonProps: { color: 'success', variant: 'outlined' },
+
+// description:
+//   'Phải nhập chữ hwinkdev thì mới được confirm =))',
+// confirmationKeyword: 'hwinkdev',
+
+// update cho chuẩn dữ liệu state board
+// Tương tụ đoạn xử lí chỗ hàm moveColumns nên không ảnh hưởng Redux Toolkit Immutability
+
+// Gọi API xử lí phía BE
+
+// Gọi API update column và xử lí dữ liệu board trong redux

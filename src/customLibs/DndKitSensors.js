@@ -16,3 +16,6 @@ export class MouseSensor extends DndKitMouseSensor {
 export class TouchSensor extends DndKitTouchSensor {
   static activators = DndKitTouchSensor.activators.map(ignoreInteractiveElements)
 }
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Block DnD event propagation if element have 'data-no-dnd' attribute

@@ -22,9 +22,11 @@ function AccountTab() {
   const dispatch = useDispatch()
   const currentUser = useSelector(selectCurrentUser)
 
+  // Những thông tin của user để init vào form (key tương ứng với register phía dưới Field)
   const initialGeneralForm = {
     displayName: currentUser?.displayName,
   }
+  // Sử dụng defaultValues để set giá trị mặc định cho các field cần thiết
   const {
     register,
     handleSubmit,
@@ -35,7 +37,9 @@ function AccountTab() {
 
   const submitChangeGeneralInformation = (data) => {
     const { displayName } = data
+    // Nếu không có sự thay đổi gì về displayname thì không làm gì cả
     if (displayName === currentUser?.displayName) return
+    // Gọi API...
     toast
       .promise(dispatch(updateUserAPI({ displayName })), {
         pending: 'Updating...',
@@ -203,3 +207,17 @@ function AccountTab() {
 }
 
 export default AccountTab
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Lấy file thông qua e.target?.files[0] và validate nó trước khi xử lý
+// console.log('e.target?.files[0]: ', e.target?.files[0])
+
+// Sử dụng FormData để xử lý dữ liệu liên quan tới file khi gọi API
+
+// Cách để log được dữ liệu thông qua FormData
+// console.log('reqData: ', reqData)
+// for (const value of reqData.values()) {
+//   console.log('reqData Value: ', value)
+// }
+
+// Lưu ý: dù có lỗi hay không cũng phải clear giá trị của input file để có thể upload lại file khác

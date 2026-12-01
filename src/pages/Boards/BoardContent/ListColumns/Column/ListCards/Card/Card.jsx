@@ -25,6 +25,9 @@ function Card({ card }) {
   })
 
   const sortableStyles = {
+    // touchAction: 'none',
+    // Nếu sử dụng CSS.Transform như docs sẽ bị lõi kiểu stretch
+    // https://github.com/clauderic/dnd-kit/issues/117
     transform: CSS.Translate.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : undefined,
@@ -78,3 +81,11 @@ function Card({ card }) {
 }
 
 export default Card
+
+// Ghi chú từ trước Phase 04 về phiên bản cũ.
+// Cập nhật data cho active card trong redux
+
+// Mở modal Active Card trong redux
+
+// overflow: card?.FE_PlaceholderCard ? 'hidden' : 'unset',
+// height: card?.FE_PlaceholderCard ? '0px' : 'unset',

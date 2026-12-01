@@ -51,7 +51,9 @@ function BoardBar({ board }) {
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        {/* Xử lí mời thành viên vào Board */}
         <InviteBoardUser boardId={board._id} />
+        {/* Xử lí hiển thị danh sách thành viên của Board */}
         <BoardUserGroup boardUsers={board?.FE_allUsers} />
       </Box>
     </Box>
