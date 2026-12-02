@@ -36,7 +36,6 @@ function LoginForm() {
   } = useForm()
 
   const [searchParams] = useSearchParams()
-  const registeredEmail = searchParams.get('registeredEmail')
   const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
@@ -46,12 +45,14 @@ function LoginForm() {
         pending: 'Logging in...',
       })
       .then((res) => {
-        if (!res.error) navigate('/')
+        if (!res.error) {
+          navigate('/')
+        }
       })
   }
 
   return (
-    <form style={{ width: '100%', maxWidth: 380 }} onSubmit={handleSubmit(submitLogIn)}>
+    <Box sx={{ width: '100%', maxWidth: 380 }}>
       <Zoom in={true} style={{ transitionDelay: '200ms' }}>
         <MuiCard sx={{ width: '100%', marginTop: { xs: '3em', sm: '6em' } }}>
           <Box
@@ -103,64 +104,61 @@ function LoginForm() {
                 Now you can login to enjoy our services! Have a good day!
               </Alert>
             )}
-            {registeredEmail && (
-              <Alert severity="info">
-                Check your email to verify your account before logging in.
-              </Alert>
-            )}
           </Box>
-          <Box sx={{ padding: '0 1em 1em 1em' }}>
-            <Box sx={{ marginTop: '1em' }}>
-              <TextField
-                autoComplete="username"
-                autoFocus
-                fullWidth
-                label="Enter Email..."
-                type="text"
-                variant="outlined"
-                error={!!errors['email']}
-                {...register('email', {
-                  required: FIELD_REQUIRED_MESSAGE,
-                  pattern: {
-                    value: EMAIL_RULE,
-                    message: EMAIL_RULE_MESSAGE,
-                  },
-                })}
-              />
-              <FieldErrorAlert errors={errors} fieldName={'email'} />
-            </Box>
+          <form onSubmit={handleSubmit(submitLogIn)}>
+            <Box sx={{ padding: '0 1em 1em 1em' }}>
+              <Box sx={{ marginTop: '1em' }}>
+                <TextField
+                  autoComplete="username"
+                  autoFocus
+                  fullWidth
+                  label="Enter Email..."
+                  type="text"
+                  variant="outlined"
+                  error={!!errors['email']}
+                  {...register('email', {
+                    required: FIELD_REQUIRED_MESSAGE,
+                    pattern: {
+                      value: EMAIL_RULE,
+                      message: EMAIL_RULE_MESSAGE,
+                    },
+                  })}
+                />
+                <FieldErrorAlert errors={errors} fieldName={'email'} />
+              </Box>
 
-            <Box sx={{ marginTop: '1em' }}>
-              <TextField
-                fullWidth
-                label="Enter Password..."
-                autoComplete="current-password"
-                type="password"
-                variant="outlined"
-                error={!!errors['password']}
-                {...register('password', {
-                  required: FIELD_REQUIRED_MESSAGE,
-                  pattern: {
-                    value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE,
-                  },
-                })}
-              />
-              <FieldErrorAlert errors={errors} fieldName={'password'} />
+              <Box sx={{ marginTop: '1em' }}>
+                <TextField
+                  fullWidth
+                  label="Enter Password..."
+                  autoComplete="current-password"
+                  type="password"
+                  variant="outlined"
+                  error={!!errors['password']}
+                  {...register('password', {
+                    required: FIELD_REQUIRED_MESSAGE,
+                    pattern: {
+                      value: PASSWORD_RULE,
+                      message: PASSWORD_RULE_MESSAGE,
+                    },
+                  })}
+                />
+                <FieldErrorAlert errors={errors} fieldName={'password'} />
+              </Box>
             </Box>
-          </Box>
-          <CardActions sx={{ padding: '0 1em 1em 1em' }}>
-            <Button
-              disabled={isSubmitting}
-              type="submit"
-              variant="contained"
-              color="primary"
-              size="large"
-              fullWidth
-            >
-              Login
-            </Button>
-          </CardActions>
+            <CardActions sx={{ padding: '0 1em 1em 1em' }}>
+              <Button
+                disabled={isSubmitting}
+                type="submit"
+                variant="contained"
+                color="primary"
+                size="large"
+                fullWidth
+              >
+                Login
+              </Button>
+            </CardActions>
+          </form>
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>Don&apos;t have an account? Sign up now.</Typography>
             <Link to="/register" style={{ textDecoration: 'none' }}>
@@ -171,7 +169,7 @@ function LoginForm() {
           </Box>
         </MuiCard>
       </Zoom>
-    </form>
+    </Box>
   )
 }
 

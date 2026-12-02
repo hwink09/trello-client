@@ -65,10 +65,16 @@ export const deleteCardAPI = async (cardId) => {
 export const registerUserAPI = async (data) => {
   const res = await authorizeAxiosInstance.post('/v1/users/register', data, {
     skipSessionHandling: true,
+    silent: true,
   })
+  return res.data
+}
 
-  toast.success('Registration successful! Check your email to verify your account.', {
-    theme: 'colored',
+export const resendVerificationEmailAPI = async (data, { signal } = {}) => {
+  const res = await authorizeAxiosInstance.post('/v1/users/resend-verification', data, {
+    skipSessionHandling: true,
+    silent: true,
+    signal,
   })
   return res.data
 }
@@ -77,9 +83,6 @@ export const verifyUserAPI = async (data) => {
   const res = await authorizeAxiosInstance.put('/v1/users/verify', data, {
     skipSessionHandling: true,
     silent: true,
-  })
-  toast.success('Account verified! You can now log in.', {
-    theme: 'colored',
   })
   return res.data
 }
