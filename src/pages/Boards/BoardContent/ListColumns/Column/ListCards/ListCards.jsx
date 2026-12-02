@@ -1,10 +1,11 @@
+import { memo } from 'react'
 import Box from '@mui/material/Box'
 import Card from './Card/Card'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 function ListCards({ cards, overlay }) {
   return (
-    <SortableContext items={cards?.map((c) => c._id)} strategy={verticalListSortingStrategy}>
+    <SortableContext items={cards?.map((card) => card._id)} strategy={verticalListSortingStrategy}>
       <Box
         sx={{
           p: '0 5px 5px 5px',
@@ -37,4 +38,4 @@ function ListCards({ cards, overlay }) {
   )
 }
 
-export default ListCards
+export default memo(ListCards)

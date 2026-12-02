@@ -142,7 +142,7 @@ function Notifications() {
         {notifications.length === 0 && (
           <MenuItem sx={{ minWidth: 200 }}>You do not have any new notifications.</MenuItem>
         )}
-        {notifications.map((notification, index) => (
+        {(open ? notifications : []).map((notification, index) => (
           <Box key={notification._id}>
             <MenuItem
               sx={{

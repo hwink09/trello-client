@@ -1,13 +1,9 @@
 import { useRef } from 'react'
 import { useConfirm } from 'material-ui-confirm'
 import Box from '@mui/material/Box'
-import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
-import IconButton from '@mui/material/IconButton'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import Typography from '@mui/material/Typography'
 import CreditCardIcon from '@mui/icons-material/CreditCard'
-import CancelIcon from '@mui/icons-material/Cancel'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import Divider from '@mui/material/Divider'
@@ -79,13 +75,8 @@ function ActiveCard() {
   const currentUser = useSelector(selectCurrentUser)
   const confirm = useConfirm()
   const deletingRef = useRef(false)
-  const fullScreen = useMediaQuery((theme) => theme.breakpoints.down('sm'))
 
   if (!activeCard || !currentUser) return null
-
-  const handleCloseModal = () => {
-    dispatch(clearAndHideCurrentActiveCard())
-  }
 
   // Function dùng chung cho các trường hợp update card title, description, cover, comment, ...
   const callAPIUpdateCard = async (updateData) => {
@@ -120,7 +111,7 @@ function ActiveCard() {
       if (!confirmed) return
       const { deleteResult } = await deleteCardAPI(activeCard._id)
       dispatch(removeCardFromBoard({ columnId: activeCard.columnId, cardId: activeCard._id }))
-      handleCloseModal()
+      dispatch(clearAndHideCurrentActiveCard())
       toast.success(deleteResult)
     } catch {
       // Axios already displays the error. Keep the card open so the user can retry.
@@ -152,215 +143,190 @@ function ActiveCard() {
   }
 
   return (
-    <Dialog
-      open
-      fullScreen={fullScreen}
-      fullWidth
-      maxWidth={false}
-      onClose={handleCloseModal}
-      aria-label={activeCard.title}
-      slotProps={{
-        paper: {
-          sx: {
-            maxWidth: 900,
-            borderRadius: { xs: 0, sm: 2 },
-            bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : '#fff'),
-          },
-        },
-      }}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 1, pt: 0.5 }}>
-        <IconButton aria-label="Close card details" color="error" onClick={handleCloseModal}>
-          <CancelIcon />
-        </IconButton>
-      </Box>
-      <DialogContent sx={{ px: { xs: 2, sm: 2.5 }, pt: 0.5, overflowWrap: 'anywhere' }}>
-        {activeCard.cover && (
-          <Box sx={{ mb: 2 }}>
-            <Box
-              component="img"
-              sx={{
-                display: 'block',
-                width: '100%',
-                height: { xs: 160, sm: 320 },
-                borderRadius: '6px',
-                objectFit: 'cover',
-              }}
-              src={activeCard.cover}
-              alt="card-cover"
-            />
-          </Box>
-        )}
-
-        <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <CreditCardIcon />
-
-          {/* Feature 01: Xử lý tiêu đề của Card */}
-          <ToggleFocusInput
-            inputFontSize="22px"
-            slotProps={{ htmlInput: { 'aria-label': 'Card title' } }}
-            value={activeCard.title}
-            onChangedValue={onUpdateCardTitle}
+    <DialogContent sx={{ px: { xs: 2, sm: 2.5 }, pt: 0.5, overflowWrap: 'anywhere' }}>
+      {activeCard.cover && (
+        <Box sx={{ mb: 2 }}>
+          <Box
+            component="img"
+            sx={{
+              display: 'block',
+              width: '100%',
+              height: { xs: 160, sm: 320 },
+              borderRadius: '6px',
+              objectFit: 'cover',
+            }}
+            src={activeCard.cover}
+            alt="card-cover"
           />
         </Box>
+      )}
 
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          {/* Left side */}
-          <Grid size={{ xs: 12, md: 9 }} sx={{ minWidth: 0 }}>
-            <Box sx={{ mb: 3 }}>
-              <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
-                Members
+      <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <CreditCardIcon />
+
+        {/* Feature 01: Xử lý tiêu đề của Card */}
+        <ToggleFocusInput
+          inputFontSize="22px"
+          slotProps={{ htmlInput: { 'aria-label': 'Card title' } }}
+          value={activeCard.title}
+          onChangedValue={onUpdateCardTitle}
+        />
+      </Box>
+
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        {/* Left side */}
+        <Grid size={{ xs: 12, md: 9 }} sx={{ minWidth: 0 }}>
+          <Box sx={{ mb: 3 }}>
+            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+              Members
+            </Typography>
+
+            {/* Feature 02: Xử lý các thành viên của Card */}
+            <CardUserGroup
+              cardMemberIds={activeCard.memberIds ?? []}
+              onUpdateCardMembers={onUpdateCardMembers}
+            />
+          </Box>
+
+          <Box sx={{ mb: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <SubjectRoundedIcon />
+              <Typography
+                component="span"
+                variant="inherit"
+                sx={{ fontWeight: '600', fontSize: '20px' }}
+              >
+                Description
               </Typography>
-
-              {/* Feature 02: Xử lý các thành viên của Card */}
-              <CardUserGroup
-                cardMemberIds={activeCard.memberIds ?? []}
-                onUpdateCardMembers={onUpdateCardMembers}
-              />
             </Box>
 
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <SubjectRoundedIcon />
-                <Typography
-                  component="span"
-                  variant="inherit"
-                  sx={{ fontWeight: '600', fontSize: '20px' }}
-                >
-                  Description
-                </Typography>
-              </Box>
+            {/* Feature 03: Xử lý mô tả của Card */}
+            <CardDescriptionMdEditor
+              cardDescriptionProp={activeCard.description}
+              handleUpdateCardDescription={onUpdateCardDescription}
+            />
+          </Box>
 
-              {/* Feature 03: Xử lý mô tả của Card */}
-              <CardDescriptionMdEditor
-                cardDescriptionProp={activeCard.description}
-                handleUpdateCardDescription={onUpdateCardDescription}
-              />
+          <Box sx={{ mb: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <DvrOutlinedIcon />
+              <Typography
+                component="span"
+                variant="inherit"
+                sx={{ fontWeight: '600', fontSize: '20px' }}
+              >
+                Activity
+              </Typography>
             </Box>
 
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <DvrOutlinedIcon />
-                <Typography
-                  component="span"
-                  variant="inherit"
-                  sx={{ fontWeight: '600', fontSize: '20px' }}
-                >
-                  Activity
-                </Typography>
-              </Box>
-
-              {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
-              <CardActivitySection
-                cardComments={activeCard.comments ?? []}
-                onAddCardComment={onAddCardComment}
-              />
-            </Box>
-          </Grid>
-
-          {/* Right side */}
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
-              Add To Card
-            </Typography>
-            <Stack direction="column" spacing={1}>
-              {!activeCard.memberIds?.includes(currentUser._id) && (
-                <SidebarItem
-                  component="button"
-                  type="button"
-                  onClick={() =>
-                    onUpdateCardMembers({
-                      userId: currentUser._id,
-                      action: CARD_MEMBERS_ACTION.ADD,
-                    })
-                  }
-                  className="active"
-                >
-                  <PersonOutlineOutlinedIcon fontSize="small" />
-                  Join
-                </SidebarItem>
-              )}
-
-              {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
-              <SidebarItem className="active" component="label">
-                <ImageOutlinedIcon fontSize="small" />
-                Cover
-                <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
-              </SidebarItem>
-
-              <SidebarItem aria-disabled="true">
-                <AttachFileOutlinedIcon fontSize="small" />
-                Attachment
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <LocalOfferOutlinedIcon fontSize="small" />
-                Labels
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <TaskAltOutlinedIcon fontSize="small" />
-                Checklist
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <WatchLaterOutlinedIcon fontSize="small" />
-                Dates
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <AutoFixHighOutlinedIcon fontSize="small" />
-                Custom Fields
-              </SidebarItem>
-            </Stack>
-
-            <Divider sx={{ my: 2 }} />
-
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
-              Power-Ups
-            </Typography>
-            <Stack direction="column" spacing={1}>
-              <SidebarItem aria-disabled="true">
-                <AspectRatioOutlinedIcon fontSize="small" />
-                Card Size
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <AddToDriveOutlinedIcon fontSize="small" />
-                Google Drive
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <AddOutlinedIcon fontSize="small" />
-                Add Power-Ups
-              </SidebarItem>
-            </Stack>
-
-            <Divider sx={{ my: 2 }} />
-
-            <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
-              Actions
-            </Typography>
-            <Stack direction="column" spacing={1}>
-              <SidebarItem aria-disabled="true">
-                <ArrowForwardOutlinedIcon fontSize="small" />
-                Move
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <ContentCopyOutlinedIcon fontSize="small" />
-                Copy
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <AutoAwesomeOutlinedIcon fontSize="small" />
-                Make Template
-              </SidebarItem>
-              <SidebarItem component="button" type="button" onClick={onDeleteCard}>
-                <DeleteForeverIcon fontSize="small" />
-                Delete
-              </SidebarItem>
-              <SidebarItem aria-disabled="true">
-                <ShareOutlinedIcon fontSize="small" />
-                Share
-              </SidebarItem>
-            </Stack>
-          </Grid>
+            {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
+            <CardActivitySection
+              cardComments={activeCard.comments ?? []}
+              onAddCardComment={onAddCardComment}
+            />
+          </Box>
         </Grid>
-      </DialogContent>
-    </Dialog>
+
+        {/* Right side */}
+        <Grid size={{ xs: 12, md: 3 }}>
+          <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+            Add To Card
+          </Typography>
+          <Stack direction="column" spacing={1}>
+            {!activeCard.memberIds?.includes(currentUser._id) && (
+              <SidebarItem
+                component="button"
+                type="button"
+                onClick={() =>
+                  onUpdateCardMembers({
+                    userId: currentUser._id,
+                    action: CARD_MEMBERS_ACTION.ADD,
+                  })
+                }
+                className="active"
+              >
+                <PersonOutlineOutlinedIcon fontSize="small" />
+                Join
+              </SidebarItem>
+            )}
+
+            {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
+            <SidebarItem className="active" component="label">
+              <ImageOutlinedIcon fontSize="small" />
+              Cover
+              <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
+            </SidebarItem>
+
+            <SidebarItem aria-disabled="true">
+              <AttachFileOutlinedIcon fontSize="small" />
+              Attachment
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <LocalOfferOutlinedIcon fontSize="small" />
+              Labels
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <TaskAltOutlinedIcon fontSize="small" />
+              Checklist
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <WatchLaterOutlinedIcon fontSize="small" />
+              Dates
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <AutoFixHighOutlinedIcon fontSize="small" />
+              Custom Fields
+            </SidebarItem>
+          </Stack>
+
+          <Divider sx={{ my: 2 }} />
+
+          <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
+            Power-Ups
+          </Typography>
+          <Stack direction="column" spacing={1}>
+            <SidebarItem aria-disabled="true">
+              <AspectRatioOutlinedIcon fontSize="small" />
+              Card Size
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <AddToDriveOutlinedIcon fontSize="small" />
+              Google Drive
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <AddOutlinedIcon fontSize="small" />
+              Add Power-Ups
+            </SidebarItem>
+          </Stack>
+
+          <Divider sx={{ my: 2 }} />
+
+          <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>Actions</Typography>
+          <Stack direction="column" spacing={1}>
+            <SidebarItem aria-disabled="true">
+              <ArrowForwardOutlinedIcon fontSize="small" />
+              Move
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <ContentCopyOutlinedIcon fontSize="small" />
+              Copy
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <AutoAwesomeOutlinedIcon fontSize="small" />
+              Make Template
+            </SidebarItem>
+            <SidebarItem component="button" type="button" onClick={onDeleteCard}>
+              <DeleteForeverIcon fontSize="small" />
+              Delete
+            </SidebarItem>
+            <SidebarItem aria-disabled="true">
+              <ShareOutlinedIcon fontSize="small" />
+              Share
+            </SidebarItem>
+          </Stack>
+        </Grid>
+      </Grid>
+    </DialogContent>
   )
 }
 

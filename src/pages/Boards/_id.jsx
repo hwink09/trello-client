@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 import AppBar from '~/components/AppBar/AppBar'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
-import ActiveCard from '~/components/Modal/ActiveCard/ActiveCard'
+import ActiveCardDialog from '~/components/Modal/ActiveCard/ActiveCardDialog'
 import { clearAndHideCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { updateBoardDetailsAPI, updateColumnDetailsAPI, moveCardToDifferentColumnAPI } from '~/apis'
 import {
@@ -110,7 +110,7 @@ function BoardDetails({ boardId }) {
   return (
     <Container disableGutters maxWidth={false} sx={{ height: '100vh' }}>
       {/* Modal Active Card, check đóng mở dựa trên state isShowModalActiveCard lưu trong redux */}
-      <ActiveCard />
+      <ActiveCardDialog />
       {/* Các thành phần khác của Board */}
       <AppBar />
       <BoardBar board={board} />

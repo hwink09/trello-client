@@ -25,9 +25,8 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
   }
 
   // Lấy active board từ Redux để lấy toàn bộ thông tin user của board thông qua: FE_allUsers
-  const board = useSelector(selectCurrentActiveBoard)
 
-  const boardUsers = board?.FE_allUsers ?? []
+  const boardUsers = useSelector((state) => selectCurrentActiveBoard(state)?.FE_allUsers) ?? []
   const cardMembers = boardUsers.filter((user) => cardMemberIds.includes(user._id))
 
   const handleUpdateCardMembers = (user) => {

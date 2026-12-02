@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { debounce } from 'lodash'
+import debounce from 'lodash/debounce.js'
 
 export const useDebounceFn = (callback, delay = 500) => {
   const debounced = useMemo(() => debounce(callback, delay), [callback, delay])

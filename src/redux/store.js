@@ -72,7 +72,7 @@ const persistedReducer = persistReducer(
 
 export const store = configureStore({
   reducer: persistedReducer,
-  devTools: {
+  devTools: import.meta.env.DEV && {
     actionSanitizer: (action) =>
       action.type.startsWith('user/') && action.meta?.arg
         ? { ...action, meta: { ...action.meta, arg: '[redacted]' } }

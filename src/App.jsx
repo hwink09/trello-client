@@ -1,27 +1,28 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 
-import Board from '~/pages/Boards/_id'
-import Boards from '~/pages/Boards'
-import NotFound from '~/pages/404/NotFound'
-import Auth from '~/pages/Auth/Auth'
-import AccountVerification from '~/pages/Auth/AccountVerification'
-import Settings from '~/pages/Settings/Settings'
-
 import { useDispatch, useSelector } from 'react-redux'
 import { restoreSessionAPI, selectCurrentUser, selectSessionStatus } from '~/redux/user/userSlice'
+
+const Board = lazy(() => import('~/pages/Boards/_id'))
+const Boards = lazy(() => import('~/pages/Boards'))
+const NotFound = lazy(() => import('~/pages/404/NotFound'))
+const Auth = lazy(() => import('~/pages/Auth/Auth'))
+const AccountVerification = lazy(() => import('~/pages/Auth/AccountVerification'))
+const Settings = lazy(() => import('~/pages/Settings/Settings'))
 
 /**
  * Giải pháp Clean Code trong việc xác định các route nào cần đăng nhập tài khoản xong thì mới cho truy cập
  * Sử dụng <Outlet /> của react-router-dom để hiển thị các Child Route
  * https://www.robinwieruch.de/react-router-private-routes/
  */
-const ProtectedRoute = ({ user }) => {
+const ProtectedRoute = () => {
   const dispatch = useDispatch()
   const status = useSelector(selectSessionStatus)
+  const hasUser = useSelector((state) => Boolean(selectCurrentUser(state)))
   if (status === 'checking') return <PageLoadingSpinner caption="Checking your session..." />
   if (status === 'unavailable') {
     return (
@@ -33,7 +34,7 @@ const ProtectedRoute = ({ user }) => {
       </Alert>
     )
   }
-  if (!user) return <Navigate to="/login" replace />
+  if (!hasUser) return <Navigate to="/login" replace />
   return <Outlet />
 }
 
@@ -42,31 +43,32 @@ function App() {
   useEffect(() => {
     dispatch(restoreSessionAPI())
   }, [dispatch])
-  const currentUser = useSelector(selectCurrentUser)
   return (
-    <Routes>
-      {/* Redirect Route */}
-      <Route path="/" element={<Navigate to="/boards" replace={true} />} />
+    <Suspense fallback={<PageLoadingSpinner caption="Loading page..." />}>
+      <Routes>
+        {/* Redirect Route */}
+        <Route path="/" element={<Navigate to="/boards" replace={true} />} />
 
-      {/* Protected Routes (Hiểu đơn giản là những route chỉ có thể truy cập khi đã login) */}
-      <Route element={<ProtectedRoute user={currentUser} />}>
-        {/* Board Details */}
-        <Route path="/boards" element={<Boards />} />
-        <Route path="/boards/:boardId" element={<Board />} />
+        {/* Protected Routes (Hiểu đơn giản là những route chỉ có thể truy cập khi đã login) */}
+        <Route element={<ProtectedRoute />}>
+          {/* Board Details */}
+          <Route path="/boards" element={<Boards />} />
+          <Route path="/boards/:boardId" element={<Board />} />
 
-        {/* User Setting */}
-        <Route path="/settings/account" element={<Settings />} />
-        <Route path="/settings/security" element={<Settings />} />
-      </Route>
+          {/* User Setting */}
+          <Route path="/settings/account" element={<Settings />} />
+          <Route path="/settings/security" element={<Settings />} />
+        </Route>
 
-      {/* Authentication */}
-      <Route path="/login" element={<Auth />} />
-      <Route path="/register" element={<Auth register />} />
-      <Route path="/account/verification" element={<AccountVerification />} />
+        {/* Authentication */}
+        <Route path="/login" element={<Auth />} />
+        <Route path="/register" element={<Auth register />} />
+        <Route path="/account/verification" element={<AccountVerification />} />
 
-      {/* 404 not found page */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        {/* 404 not found page */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   )
 }
 
