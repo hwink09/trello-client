@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Avatar from '@mui/material/Avatar'
+import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Popover from '@mui/material/Popover'
 
@@ -23,19 +24,17 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
       {/* Hiển thị giới hạn số lượng user theo số limit */}
       {boardUsers.slice(0, limit).map((user) => (
         <Tooltip title={user?.displayName} key={user?._id}>
-          <Avatar
-            sx={{ width: 34, height: 34, cursor: 'pointer' }}
-            alt={user?.displayName}
-            src={user?.avatar}
-          />
+          <Avatar sx={{ width: 34, height: 34 }} alt={user?.displayName} src={user?.avatar} />
         </Tooltip>
       ))}
 
       {/* Nếu số lượng users nhiều hơn limit thì hiện thêm +number */}
       {boardUsers.length > limit && (
         <Tooltip title="Show more">
-          <Box
-            aria-describedby={popoverId}
+          <IconButton
+            aria-label="Show board members"
+            aria-expanded={isOpenPopover}
+            aria-controls={popoverId}
             onClick={handleTogglePopover}
             sx={{
               width: 36,
@@ -52,7 +51,7 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
             }}
           >
             +{boardUsers.length - limit}
-          </Box>
+          </IconButton>
         </Tooltip>
       )}
 
@@ -67,11 +66,7 @@ function BoardUserGroup({ boardUsers = [], limit = 4 }) {
         <Box sx={{ p: 2, maxWidth: '235px', display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {boardUsers.map((user) => (
             <Tooltip title={user?.displayName} key={user?._id}>
-              <Avatar
-                sx={{ width: 34, height: 34, cursor: 'pointer' }}
-                alt={user?.displayName}
-                src={user?.avatar}
-              />
+              <Avatar sx={{ width: 34, height: 34 }} alt={user?.displayName} src={user?.avatar} />
             </Tooltip>
           ))}
         </Box>

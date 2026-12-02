@@ -1,5 +1,10 @@
+import { useRef } from 'react'
+import { useConfirm } from 'material-ui-confirm'
 import Box from '@mui/material/Box'
-import Modal from '@mui/material/Modal'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import IconButton from '@mui/material/IconButton'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import Typography from '@mui/material/Typography'
 import CreditCardIcon from '@mui/icons-material/CreditCard'
 import CancelIcon from '@mui/icons-material/Cancel'
@@ -19,7 +24,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined'
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined'
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined'
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
-import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined'
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import SubjectRoundedIcon from '@mui/icons-material/SubjectRounded'
 import DvrOutlinedIcon from '@mui/icons-material/DvrOutlined'
@@ -38,8 +43,8 @@ import {
   selectCurrentActiveCard,
   updateCurrentActiveCard,
 } from '~/redux/activeCard/activeCardSlice'
-import { updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
-import { updateCardDetailsAPI } from '~/apis'
+import { removeCardFromBoard, updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { deleteCardAPI, updateCardDetailsAPI } from '~/apis'
 
 import { styled } from '@mui/material/styles'
 import { selectCurrentUser } from '~/redux/user/userSlice'
@@ -48,7 +53,11 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: '6px',
-  cursor: 'pointer',
+  border: 0,
+  textAlign: 'left',
+  '&:focus-visible, &:focus-within': { outline: '2px solid', outlineOffset: 2 },
+  '&:is(button, label)': { cursor: 'pointer' },
+  '&[aria-disabled=true]': { opacity: 0.6 },
   fontSize: '14px',
   fontWeight: '600',
   color: theme.palette.mode === 'dark' ? '#90caf9' : '#172b4d',
@@ -64,18 +73,16 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   },
 }))
 
-/**
- * Note: Modal là một low-component mà bọn MUI sử dụng bên trong những thứ như Dialog, Drawer, Menu, Popover. Ở đây dĩ nhiên chúng ta có thể sử dụng Dialog cũng không thành vấn đề gì, nhưng sẽ sử dụng Modal để dễ linh hoạt tùy biến giao diện từ con số 0 cho phù hợp với mọi nhu cầu nhé.
- */
 function ActiveCard() {
   const dispatch = useDispatch()
   const activeCard = useSelector(selectCurrentActiveCard)
   const currentUser = useSelector(selectCurrentUser)
+  const confirm = useConfirm()
+  const deletingRef = useRef(false)
+  const fullScreen = useMediaQuery((theme) => theme.breakpoints.down('sm'))
 
   if (!activeCard || !currentUser) return null
 
-  // const [isOpen, setIsOpen] = useState(true)
-  // const handleOpenModal = () => setIsOpen(true)
   const handleCloseModal = () => {
     dispatch(clearAndHideCurrentActiveCard())
   }
@@ -102,6 +109,26 @@ function ActiveCard() {
   const onUpdateCardMembers = (incomingMemberInfo) =>
     callAPIUpdateCard({ incomingMemberInfo }).catch(() => {})
 
+  const onDeleteCard = async () => {
+    if (deletingRef.current) return
+    deletingRef.current = true
+    try {
+      const { confirmed } = await confirm({
+        title: 'Delete card?',
+        description: 'This permanently deletes the card.',
+      })
+      if (!confirmed) return
+      const { deleteResult } = await deleteCardAPI(activeCard._id)
+      dispatch(removeCardFromBoard({ columnId: activeCard.columnId, cardId: activeCard._id }))
+      handleCloseModal()
+      toast.success(deleteResult)
+    } catch {
+      // Axios already displays the error. Keep the card open so the user can retry.
+    } finally {
+      deletingRef.current = false
+    }
+  }
+
   const onUploadCardCover = (event) => {
     const input = event.currentTarget
     const file = input.files[0]
@@ -125,53 +152,53 @@ function ActiveCard() {
   }
 
   return (
-    <Modal disableScrollLock open onClose={handleCloseModal} sx={{ overflowY: 'auto' }}>
-      <Box
-        sx={{
-          position: 'relative',
-          width: 900,
-          maxWidth: 900,
-          bgcolor: 'white',
-          boxShadow: 24,
-          borderRadius: '8px',
-          border: 'none',
-          outline: 0,
-          padding: '40px 20px 20px',
-          margin: '50px auto',
-          backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : '#fff'),
-        }}
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '12px',
-            right: '10px',
-            cursor: 'pointer',
-          }}
-        >
-          <CancelIcon
-            color="error"
-            sx={{ '&:hover': { color: 'error.light' } }}
-            onClick={handleCloseModal}
-          />
-        </Box>
-
+    <Dialog
+      open
+      fullScreen={fullScreen}
+      fullWidth
+      maxWidth={false}
+      onClose={handleCloseModal}
+      aria-label={activeCard.title}
+      slotProps={{
+        paper: {
+          sx: {
+            maxWidth: 900,
+            borderRadius: { xs: 0, sm: 2 },
+            bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : '#fff'),
+          },
+        },
+      }}
+    >
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 1, pt: 0.5 }}>
+        <IconButton aria-label="Close card details" color="error" onClick={handleCloseModal}>
+          <CancelIcon />
+        </IconButton>
+      </Box>
+      <DialogContent sx={{ px: { xs: 2, sm: 2.5 }, pt: 0.5, overflowWrap: 'anywhere' }}>
         {activeCard.cover && (
-          <Box sx={{ mb: 4 }}>
-            <img
-              style={{ width: '100%', height: '320px', borderRadius: '6px', objectFit: 'cover' }}
+          <Box sx={{ mb: 2 }}>
+            <Box
+              component="img"
+              sx={{
+                display: 'block',
+                width: '100%',
+                height: { xs: 160, sm: 320 },
+                borderRadius: '6px',
+                objectFit: 'cover',
+              }}
               src={activeCard.cover}
               alt="card-cover"
             />
           </Box>
         )}
 
-        <Box sx={{ mb: 1, mt: -3, pr: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CreditCardIcon />
 
           {/* Feature 01: Xử lý tiêu đề của Card */}
           <ToggleFocusInput
             inputFontSize="22px"
+            slotProps={{ htmlInput: { 'aria-label': 'Card title' } }}
             value={activeCard.title}
             onChangedValue={onUpdateCardTitle}
           />
@@ -179,7 +206,7 @@ function ActiveCard() {
 
         <Grid container spacing={2} sx={{ mb: 3 }}>
           {/* Left side */}
-          <Grid size={{ xs: 12, sm: 9 }}>
+          <Grid size={{ xs: 12, md: 9 }} sx={{ minWidth: 0 }}>
             <Box sx={{ mb: 3 }}>
               <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
                 Members
@@ -232,13 +259,15 @@ function ActiveCard() {
           </Grid>
 
           {/* Right side */}
-          <Grid size={{ xs: 12, sm: 3 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Typography sx={{ fontWeight: '600', color: 'primary.main', mb: 1 }}>
               Add To Card
             </Typography>
             <Stack direction="column" spacing={1}>
               {!activeCard.memberIds?.includes(currentUser._id) && (
                 <SidebarItem
+                  component="button"
+                  type="button"
                   onClick={() =>
                     onUpdateCardMembers({
                       userId: currentUser._id,
@@ -259,23 +288,23 @@ function ActiveCard() {
                 <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
               </SidebarItem>
 
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AttachFileOutlinedIcon fontSize="small" />
                 Attachment
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <LocalOfferOutlinedIcon fontSize="small" />
                 Labels
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <TaskAltOutlinedIcon fontSize="small" />
                 Checklist
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <WatchLaterOutlinedIcon fontSize="small" />
                 Dates
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AutoFixHighOutlinedIcon fontSize="small" />
                 Custom Fields
               </SidebarItem>
@@ -287,15 +316,15 @@ function ActiveCard() {
               Power-Ups
             </Typography>
             <Stack direction="column" spacing={1}>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AspectRatioOutlinedIcon fontSize="small" />
                 Card Size
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AddToDriveOutlinedIcon fontSize="small" />
                 Google Drive
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AddOutlinedIcon fontSize="small" />
                 Add Power-Ups
               </SidebarItem>
@@ -307,31 +336,31 @@ function ActiveCard() {
               Actions
             </Typography>
             <Stack direction="column" spacing={1}>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <ArrowForwardOutlinedIcon fontSize="small" />
                 Move
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <ContentCopyOutlinedIcon fontSize="small" />
                 Copy
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <AutoAwesomeOutlinedIcon fontSize="small" />
                 Make Template
               </SidebarItem>
-              <SidebarItem>
-                <ArchiveOutlinedIcon fontSize="small" />
-                Archive
+              <SidebarItem component="button" type="button" onClick={onDeleteCard}>
+                <DeleteForeverIcon fontSize="small" />
+                Delete
               </SidebarItem>
-              <SidebarItem>
+              <SidebarItem aria-disabled="true">
                 <ShareOutlinedIcon fontSize="small" />
                 Share
               </SidebarItem>
             </Stack>
           </Grid>
         </Grid>
-      </Box>
-    </Modal>
+      </DialogContent>
+    </Dialog>
   )
 }
 

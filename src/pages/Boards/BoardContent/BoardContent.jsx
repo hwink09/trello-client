@@ -3,13 +3,14 @@ import Box from '@mui/material/Box'
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   closestCorners,
   defaultDropAnimationSideEffects,
   pointerWithin,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { arrayMove } from '@dnd-kit/sortable'
+import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { MouseSensor, TouchSensor } from '~/customLibs/DndKitSensors'
 import { generatePlaceholderCard } from '~/utils/formatters'
 import ListColumns from './ListColumns/ListColumns'
@@ -25,6 +26,62 @@ const findColumnByCardId = (columns, cardId) =>
 
 const findDropColumn = (columns, targetId) =>
   findColumnByCardId(columns, targetId) ?? columns.find(({ _id }) => _id === targetId)
+
+// Columns and cards share one DndContext but have different keyboard drop targets.
+function keyboardTargets(active, containers) {
+  const movingCard = Boolean(active?.data.current?.columnId)
+  return containers.filter(({ data }) =>
+    movingCard
+      ? (data.current?.columnId && !data.current.FE_PlaceholderCard) || data.current?.emptyColumn
+      : !data.current?.columnId,
+  )
+}
+
+function keyboardCoordinates(event, { context, ...args }) {
+  const { active, over, collisionRect, droppableContainers, droppableRects } = context
+  if (!active || !collisionRect) return
+
+  const vertical = event.code === 'ArrowUp' || event.code === 'ArrowDown'
+  const movingCard = Boolean(active.data.current?.columnId)
+  const current = over ?? active
+  const currentColumnId = current.data.current?.columnId ?? current.id
+  const targets = keyboardTargets(active, droppableContainers.getEnabled()).filter((target) => {
+    if (!movingCard) return !vertical
+    const targetColumnId = target.data.current?.columnId ?? target.id
+    return vertical === (targetColumnId === currentColumnId)
+  })
+
+  return sortableKeyboardCoordinates(event, {
+    ...args,
+    context: {
+      ...context,
+      droppableRects: keyboardRects(active, collisionRect, droppableRects),
+      droppableContainers: {
+        get: (id) => droppableContainers.get(id),
+        getEnabled: () => targets,
+      },
+    },
+  })
+}
+
+function keyboardRects(active, { width, height }, rects) {
+  if (!active.data.current?.columnId) return rects
+  // The empty-column pointer target spans the board height. Compare keyboard targets
+  // from their top-left anchors so that a tall target is still reachable with one arrow key.
+  return new Map([...rects].map(([id, rect]) => [id, { ...rect, width, height }]))
+}
+
+const dragName = (item) => item.data.current?.title ?? item.id
+const announcements = {
+  onDragStart: ({ active }) => `Picked up ${dragName(active)}.`,
+  onDragOver: ({ active, over }) =>
+    over
+      ? `${dragName(active)} is over ${dragName(over)}.`
+      : `${dragName(active)} has no drop target.`,
+  onDragEnd: ({ active, over }) =>
+    over ? `Dropped ${dragName(active)} over ${dragName(over)}.` : `Returned ${dragName(active)}.`,
+  onDragCancel: ({ active }) => `Cancelled moving ${dragName(active)}.`,
+}
 
 function getCardDrop(active, over) {
   const translated = active.rect.current.translated
@@ -68,13 +125,15 @@ function moveCard(columns, source, target, { cardId, targetId, belowTarget }) {
 function BoardContent({
   boardId,
   columns,
+  savingOrder,
   moveColumns,
   moveCardInTheSameColumn,
   moveCardToDifferentColumn,
 }) {
   const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 10 } })
   const touchSensor = useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
-  const sensors = useSensors(mouseSensor, touchSensor)
+  const keyboardSensor = useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates })
+  const sensors = useSensors(mouseSensor, touchSensor, keyboardSensor)
 
   const [drag, setDrag] = useState(null)
   // Discard stale drag previews when the shared board columns change.
@@ -82,12 +141,13 @@ function BoardContent({
 
   const handleDragStart = ({ active }) => {
     const item = active.data.current
-    if (!item) return
+    if (savingOrder || !item || item.FE_PlaceholderCard) return
     setDrag({ item, originColumnId: item.columnId, sourceColumns: columns, preview: columns })
   }
 
-  const handleDragOver = ({ active, over }) => {
-    if (!drag?.originColumnId || !over) return
+  const handleDragOver = ({ activatorEvent, active, over }) => {
+    // Keep the keyboard activator mounted until a cross-column move is committed.
+    if (activatorEvent instanceof KeyboardEvent || !drag?.originColumnId || !over) return
 
     const drop = getCardDrop(active, over)
     setDrag((current) => {
@@ -107,7 +167,7 @@ function BoardContent({
 
   const handleDragEnd = ({ active, over }) => {
     setDrag(null)
-    if (!drag || !over) return
+    if (savingOrder || !drag || !over) return
 
     if (!drag.originColumnId) {
       const from = columns.findIndex(({ _id }) => _id === active.id)
@@ -136,6 +196,14 @@ function BoardContent({
   }
 
   const collisionDetection = (args) => {
+    if (!args.pointerCoordinates) {
+      return closestCorners({
+        ...args,
+        droppableContainers: keyboardTargets(args.active, args.droppableContainers),
+        droppableRects: keyboardRects(args.active, args.collisionRect, args.droppableRects),
+      })
+    }
+
     if (!drag?.originColumnId) {
       return closestCorners({
         ...args,
@@ -159,6 +227,7 @@ function BoardContent({
 
   return (
     <DndContext
+      accessibility={{ announcements }}
       sensors={sensors}
       collisionDetection={collisionDetection}
       onDragStart={handleDragStart}
@@ -175,9 +244,13 @@ function BoardContent({
         }}
       >
         <ListColumns boardId={boardId} columns={orderedColumns} />
-        <DragOverlay dropAnimation={dropAnimation}>
+        <DragOverlay dropAnimation={dropAnimation} style={{ pointerEvents: 'none' }}>
           {drag &&
-            (drag.originColumnId ? <Card card={drag.item} /> : <Column column={drag.item} />)}
+            (drag.originColumnId ? (
+              <Card card={drag.item} overlay />
+            ) : (
+              <Column column={drag.item} overlay />
+            ))}
         </DragOverlay>
       </Box>
     </DndContext>

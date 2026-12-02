@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
 import AppBar from '~/components/AppBar/AppBar'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import Container from '@mui/material/Container'
@@ -27,7 +29,6 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  cursor: 'pointer',
   backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
   padding: '12px 16px',
   borderRadius: '8px',
@@ -51,19 +52,29 @@ function Boards() {
     const request = new AbortController()
     fetchBoardsAPI(search, { signal: request.signal })
       .then((data) => {
-        if (!request.signal.aborted)
-          setResult({ boards: data.boards ?? [], totalBoards: data.totalBoards ?? 0 })
+        if (!request.signal.aborted) setResult({ data, search, reload })
       })
       .catch(() => {
-        if (!request.signal.aborted)
-          setResult((current) => current ?? { boards: [], totalBoards: 0 })
+        if (!request.signal.aborted) setResult({ error: true, search, reload })
       })
     return () => request.abort()
   }, [search, reload])
 
-  if (!result) return <PageLoadingSpinner caption="Loading Boards..." />
+  if (!result || result.search !== search || result.reload !== reload) {
+    return <PageLoadingSpinner caption="Loading Boards..." />
+  }
+  if (result.error) {
+    return (
+      <Alert
+        severity="error"
+        action={<Button onClick={() => setReload((count) => count + 1)}>Retry</Button>}
+      >
+        Unable to load your boards.
+      </Alert>
+    )
+  }
 
-  const { boards, totalBoards } = result
+  const { boards, totalBoards } = result.data
 
   return (
     <Container disableGutters maxWidth={false}>
@@ -91,7 +102,7 @@ function Boards() {
             </Stack>
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 9 }}>
+          <Grid size={{ xs: 12, sm: 9 }} sx={{ minWidth: 0 }}>
             <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 3 }}>
               Your boards:
             </Typography>
@@ -103,48 +114,52 @@ function Boards() {
             )}
 
             {boards.length > 0 && (
-              <Grid container spacing={2}>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+                  gap: 2,
+                }}
+              >
                 {boards.map((b) => (
-                  <Grid size={{ xs: 2, sm: 3, md: 4 }} key={b._id}>
-                    <Card sx={{ width: '250px' }}>
-                      <Box
-                        sx={{ height: '50px', backgroundColor: randomColor({ seed: b._id }) }}
-                      ></Box>
+                  <Card key={b._id} sx={{ minWidth: 0 }}>
+                    <Box
+                      sx={{ height: '50px', backgroundColor: randomColor({ seed: b._id }) }}
+                    ></Box>
 
-                      <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
-                        <Typography gutterBottom variant="h6" component="div">
-                          {b?.title}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{
-                            overflow: 'hidden',
-                            whiteSpace: 'nowrap',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {b?.description}
-                        </Typography>
-                        <Box
-                          component={Link}
-                          to={`/boards/${b._id}`}
-                          sx={{
-                            mt: 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'flex-end',
-                            color: 'primary.main',
-                            '&:hover': { color: 'primary.light' },
-                          }}
-                        >
-                          Go to board <ArrowRightIcon fontSize="small" />
-                        </Box>
-                      </CardContent>
-                    </Card>
-                  </Grid>
+                    <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
+                      <Typography gutterBottom variant="h6" component="div" noWrap title={b.title}>
+                        {b?.title}
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{
+                          overflow: 'hidden',
+                          whiteSpace: 'nowrap',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {b?.description}
+                      </Typography>
+                      <Box
+                        component={Link}
+                        to={`/boards/${b._id}`}
+                        sx={{
+                          mt: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'flex-end',
+                          color: 'primary.main',
+                          '&:hover': { color: 'primary.light' },
+                        }}
+                      >
+                        Go to board <ArrowRightIcon fontSize="small" />
+                      </Box>
+                    </CardContent>
+                  </Card>
                 ))}
-              </Grid>
+              </Box>
             )}
 
             {/* Trường hợp gọi API và có totalBoards trong Database trả về thì render khu vực phân trang  */}
@@ -152,14 +167,15 @@ function Boards() {
               <Box
                 sx={{
                   my: 3,
-                  pr: 5,
+                  pr: { xs: 0, sm: 5 },
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'flex-end',
                 }}
               >
                 <Pagination
-                  size="large"
+                  size="medium"
+                  sx={{ '& .MuiPagination-ul': { justifyContent: 'flex-end' } }}
                   color="secondary"
                   showFirstButton
                   showLastButton

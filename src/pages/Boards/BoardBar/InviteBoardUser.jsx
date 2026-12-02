@@ -10,7 +10,6 @@ import { useForm } from 'react-hook-form'
 import { EMAIL_RULE, FIELD_REQUIRED_MESSAGE, EMAIL_RULE_MESSAGE } from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { inviteUserToBoardAPI } from '~/apis'
-import { socketIoInstance } from '~/socketClient'
 
 function InviteBoardUser({ boardId }) {
   /**
@@ -29,18 +28,15 @@ function InviteBoardUser({ boardId }) {
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm()
   const submitInviteUserToBoard = (data) => {
     const { inviteeEmail } = data
 
-    inviteUserToBoardAPI({ inviteeEmail, boardId })
-      .then((invitation) => {
+    return inviteUserToBoardAPI({ inviteeEmail, boardId })
+      .then(() => {
         setValue('inviteeEmail', '')
         setAnchorPopoverElement(null)
-        // Relay the saved invitation so the recipient sees it without reloading.
-        // Mời người dùng vào board xong thì cũng sẽ gửi/emit socket lên server (real-time)
-        socketIoInstance.emit('FE_USER_INVITED_TO_BOARD', { invitation })
       })
       .catch(() => {})
   }
@@ -68,7 +64,10 @@ function InviteBoardUser({ boardId }) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
-        <form onSubmit={handleSubmit(submitInviteUserToBoard)} style={{ width: '320px' }}>
+        <form
+          onSubmit={handleSubmit(submitInviteUserToBoard)}
+          style={{ width: 'min(320px, calc(100vw - 32px))' }}
+        >
           <Box sx={{ p: '15px 20px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Typography
               component="span"
@@ -94,12 +93,7 @@ function InviteBoardUser({ boardId }) {
             </Box>
 
             <Box sx={{ alignSelf: 'flex-end' }}>
-              <Button
-                className="interceptor-loading"
-                type="submit"
-                variant="contained"
-                color="info"
-              >
+              <Button disabled={isSubmitting} type="submit" variant="contained" color="info">
                 Invite
               </Button>
             </Box>

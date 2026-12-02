@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import authorizeAxiosInstance from '~/utils/authorizeAxios'
-import { API_ROOT } from '~/utils/constants'
 import { mapOrder } from '~/utils/sorts'
 import { generatePlaceholderCard } from '~/utils/formatters'
 
@@ -9,7 +8,7 @@ import { generatePlaceholderCard } from '~/utils/formatters'
 export const fetchBoardDetailsAPI = createAsyncThunk(
   'activeBoard/fetchBoardDetailsAPI',
   async (boardId, { signal }) => {
-    const { data } = await authorizeAxiosInstance.get(`${API_ROOT}/v1/boards/${boardId}`, {
+    const { data } = await authorizeAxiosInstance.get(`/v1/boards/${boardId}`, {
       signal,
     })
     return data
@@ -46,6 +45,17 @@ const activeBoardSlice = createSlice({
       if (!column) return
       column.cards = [...column.cards.filter((item) => !item.FE_PlaceholderCard), card]
       column.cardOrderIds = column.cards.map(({ _id }) => _id)
+    },
+    removeCardFromBoard: (state, { payload: { columnId, cardId } }) => {
+      const column = state.currentActiveBoard?.columns.find(({ _id }) => _id === columnId)
+      if (!column) return
+      column.cards = column.cards.filter(({ _id }) => _id !== cardId)
+      column.cardOrderIds = column.cardOrderIds.filter((id) => id !== cardId)
+      if (!column.cards.length) {
+        const placeholder = generatePlaceholderCard(column)
+        column.cards = [placeholder]
+        column.cardOrderIds = [placeholder._id]
+      }
     },
     updateCardInBoard: (state, { payload }) => {
       const column = state.currentActiveBoard?.columns.find(({ _id }) => _id === payload.columnId)
@@ -92,6 +102,7 @@ export const {
   addCardToBoard,
   addColumnToBoard,
   removeColumnFromBoard,
+  removeCardFromBoard,
   updateCardInBoard,
   updateColumnTitle,
   updateCurrentActiveBoard,

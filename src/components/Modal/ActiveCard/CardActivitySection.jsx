@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import moment from 'moment'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -10,6 +11,7 @@ import { selectCurrentUser } from '~/redux/user/userSlice'
 
 function CardActivitySection({ cardComments = [], onAddCardComment }) {
   const currentUser = useSelector(selectCurrentUser)
+  const submittingRef = useRef(false)
 
   const handleAddCardComment = (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
@@ -17,17 +19,17 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
 
     const input = event.target
     const content = input.value.trim()
-    if (!content) return
+    if (!content || submittingRef.current) return
+    submittingRef.current = true
 
-    onAddCardComment({
-      userAvatar: currentUser?.avatar,
-      userDisplayName: currentUser?.displayName,
-      content,
-    })
+    onAddCardComment({ content })
       .then(() => {
         if (input.value.trim() === content) input.value = ''
       })
       .catch(() => {})
+      .finally(() => {
+        submittingRef.current = false
+      })
   }
 
   // Embedded comments have no server-generated ID.
@@ -75,7 +77,7 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
                 src={comment?.userAvatar}
               />
             </Tooltip>
-            <Box sx={{ width: 'inherit' }}>
+            <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
               <Typography component="span" variant="inherit" sx={{ fontWeight: 'bold', mr: 1 }}>
                 {comment?.userDisplayName}
               </Typography>

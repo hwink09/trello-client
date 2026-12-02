@@ -25,14 +25,14 @@ function RegisterForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     getValues,
   } = useForm()
   const navigate = useNavigate()
 
   const submitRegister = (data) => {
     const { email, password } = data
-    toast
+    return toast
       .promise(registerUserAPI({ email, password }), {
         pending: 'Registering...',
       })
@@ -43,9 +43,9 @@ function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(submitRegister)}>
+    <form style={{ width: '100%', maxWidth: 380 }} onSubmit={handleSubmit(submitRegister)}>
       <Zoom in={true} style={{ transitionDelay: '200ms' }}>
-        <MuiCard sx={{ minWidth: 380, maxWidth: 380, marginTop: '6em' }}>
+        <MuiCard sx={{ width: '100%', marginTop: { xs: '3em', sm: '6em' } }}>
           <Box
             sx={{
               margin: '1em',
@@ -130,7 +130,7 @@ function RegisterForm() {
 
           <CardActions sx={{ padding: '0 1em 1em 1em' }}>
             <Button
-              className="interceptor-loading"
+              disabled={isSubmitting}
               type="submit"
               variant="contained"
               color="primary"

@@ -1,3 +1,7 @@
+import { useEffect } from 'react'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 
 import Board from '~/pages/Boards/_id'
@@ -7,8 +11,8 @@ import Auth from '~/pages/Auth/Auth'
 import AccountVerification from '~/pages/Auth/AccountVerification'
 import Settings from '~/pages/Settings/Settings'
 
-import { useSelector } from 'react-redux'
-import { selectCurrentUser } from '~/redux/user/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { restoreSessionAPI, selectCurrentUser, selectSessionStatus } from '~/redux/user/userSlice'
 
 /**
  * Giải pháp Clean Code trong việc xác định các route nào cần đăng nhập tài khoản xong thì mới cho truy cập
@@ -16,11 +20,28 @@ import { selectCurrentUser } from '~/redux/user/userSlice'
  * https://www.robinwieruch.de/react-router-private-routes/
  */
 const ProtectedRoute = ({ user }) => {
+  const dispatch = useDispatch()
+  const status = useSelector(selectSessionStatus)
+  if (status === 'checking') return <PageLoadingSpinner caption="Checking your session..." />
+  if (status === 'unavailable') {
+    return (
+      <Alert
+        severity="error"
+        action={<Button onClick={() => dispatch(restoreSessionAPI())}>Retry</Button>}
+      >
+        Unable to check your session. Verify your connection and try again.
+      </Alert>
+    )
+  }
   if (!user) return <Navigate to="/login" replace />
   return <Outlet />
 }
 
 function App() {
+  const dispatch = useDispatch()
+  useEffect(() => {
+    dispatch(restoreSessionAPI())
+  }, [dispatch])
   const currentUser = useSelector(selectCurrentUser)
   return (
     <Routes>

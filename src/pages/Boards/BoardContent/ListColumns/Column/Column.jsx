@@ -3,6 +3,7 @@ import { toast } from 'react-toastify'
 import { useConfirm } from 'material-ui-confirm'
 
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
@@ -33,7 +34,7 @@ import {
 import { useDispatch } from 'react-redux'
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 
-function Column({ column }) {
+function Column({ column, overlay = false }) {
   const dispatch = useDispatch()
 
   const [openNewCardForm, setOpenNewCardForm] = useState(false)
@@ -41,15 +42,19 @@ function Column({ column }) {
 
   const toggleOpenNewCardForm = () => setOpenNewCardForm((open) => !open)
 
+  const [creatingCard, setCreatingCard] = useState(false)
+  const [deletingColumn, setDeletingColumn] = useState(false)
   const addNewCard = async () => {
-    if (!newCardTitle) {
+    if (creatingCard) return
+    if (!newCardTitle.trim()) {
       toast.error('Please Enter Card Title!')
       return
     }
 
+    setCreatingCard(true)
     try {
       const card = await createNewCardAPI({
-        title: newCardTitle,
+        title: newCardTitle.trim(),
         boardId: column.boardId,
         columnId: column._id,
       })
@@ -58,21 +63,29 @@ function Column({ column }) {
       setNewCardTitle('')
     } catch {
       // Axios displays the request error. Keep the form open for retry.
+    } finally {
+      setCreatingCard(false)
     }
   }
 
   const confirm = useConfirm()
   const handleDeleteColumn = async () => {
-    const { confirmed } = await confirm({
-      title: 'Delete Column?',
-      description: 'This action will permanently delete your Column and its Card! Are you sure?',
-    })
-    if (!confirmed) return
-
-    dispatch(removeColumnFromBoard(column._id))
-    deleteColumnDetailsAPI(column._id)
-      .then(({ deleteResult }) => toast.success(deleteResult))
-      .catch(() => {})
+    if (deletingColumn) return
+    setDeletingColumn(true)
+    try {
+      const { confirmed } = await confirm({
+        title: 'Delete column?',
+        description: 'This permanently deletes the column and all its cards.',
+      })
+      if (!confirmed) return
+      const { deleteResult } = await deleteColumnDetailsAPI(column._id)
+      dispatch(removeColumnFromBoard(column._id))
+      toast.success(deleteResult)
+    } catch {
+      // Keep the column visible if deletion fails.
+    } finally {
+      setDeletingColumn(false)
+    }
   }
 
   const onUpdateColumnTitle = async (title) => {
@@ -80,10 +93,20 @@ function Column({ column }) {
     dispatch(updateColumnTitle({ columnId: column._id, title }))
   }
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: column._id,
-    data: { ...column },
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: overlay ? `overlay-${column._id}` : column._id,
+    disabled: { draggable: overlay, droppable: overlay },
+    data: { ...column, emptyColumn: column.cards.every((card) => card.FE_PlaceholderCard) },
   })
+  const { onKeyDown, ...pointerListeners } = listeners ?? {}
 
   const dndKitColumnStyles = {
     // Translate keeps the dragged column from stretching to match the target.
@@ -93,7 +116,7 @@ function Column({ column }) {
     transform: CSS.Translate.toString(transform),
     transition,
     // Use the full board height for drops while keeping drag listeners on the visible column.
-    // Chiều cao phải luôn max 100% vì nếu không sẽ bị lỗi lúc kéo column ngắn qua column dài thì phải kéo ở khu vực giữa rất khó chịu. Lưu ý lúc này phải kết hợp với {...listeners} nằm ở Box chứ không phải div ngoài cùng để tránh trường hợp kéo vào vùng xung quanh
+    // Chiều cao phải luôn max 100% vì nếu không sẽ bị lỗi lúc kéo column ngắn qua column dài thì phải kéo ở khu vực giữa rất khó chịu. Lưu ý lúc này phải kết hợp với {...pointerListeners} nằm ở Box chứ không phải div ngoài cùng để tránh trường hợp kéo vào vùng xung quanh
     height: '100%',
     opacity: isDragging ? 0.7 : undefined,
   }
@@ -106,9 +129,9 @@ function Column({ column }) {
   const menuId = `column-${column._id}-menu`
   // Phải bọc div ở đây vì vấn đề chiều cao của column khi kéo thả sẽ có bug kiểu kiểu flickering
   return (
-    <div ref={setNodeRef} style={dndKitColumnStyles} {...attributes}>
+    <div ref={setNodeRef} style={dndKitColumnStyles} inert={overlay || undefined}>
       <Box
-        {...listeners}
+        {...pointerListeners}
         sx={{
           minWidth: '300px',
           maxWidth: '300px',
@@ -137,18 +160,24 @@ function Column({ column }) {
             value={column?.title}
             onChangedValue={onUpdateColumnTitle}
             data-no-dnd="true"
+            slotProps={{ htmlInput: { 'aria-label': 'Column title' } }}
           />
 
           <Box>
             <Tooltip title="More options">
-              <ExpandMore
-                sx={{ color: 'text.primary', cursor: 'pointer' }}
+              <IconButton
+                size="small"
+                data-no-dnd
+                aria-label={`More options for ${column.title}`}
+                sx={{ color: 'text.primary' }}
                 id={`${menuId}-trigger`}
                 aria-controls={open ? menuId : undefined}
                 aria-haspopup="true"
                 aria-expanded={open ? 'true' : undefined}
                 onClick={handleClick}
-              />
+              >
+                <ExpandMore />
+              </IconButton>
             </Tooltip>
             <Menu
               id={menuId}
@@ -222,7 +251,7 @@ function Column({ column }) {
         </Box>
 
         {/*List Card*/}
-        <ListCards cards={column.cards} />
+        <ListCards cards={column.cards} overlay={overlay} />
 
         {/* Box Column Footer */}
         <Box
@@ -240,11 +269,19 @@ function Column({ column }) {
                 justifyContent: 'space-between',
               }}
             >
-              <Button startIcon={<AddCardIcon />} onClick={toggleOpenNewCardForm}>
+              <Button data-no-dnd startIcon={<AddCardIcon />} onClick={toggleOpenNewCardForm}>
                 Add New Card
               </Button>
               <Tooltip title="Drag To Move">
-                <DragHandleIcon sx={{ cursor: 'pointer' }} />
+                <IconButton
+                  size="small"
+                  {...attributes}
+                  aria-label={`Move column ${column.title}`}
+                  ref={setActivatorNodeRef}
+                  onKeyDown={onKeyDown}
+                >
+                  <DragHandleIcon />
+                </IconButton>
               </Tooltip>
             </Box>
           ) : (
@@ -257,6 +294,7 @@ function Column({ column }) {
               }}
             >
               <TextField
+                data-no-dnd
                 label="Enter card title..."
                 type="text"
                 size="small"
@@ -292,7 +330,8 @@ function Column({ column }) {
               />
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Button
-                  className="interceptor-loading"
+                  loading={creatingCard}
+                  data-no-dnd
                   onClick={addNewCard}
                   variant="contained"
                   color="success"
@@ -305,14 +344,14 @@ function Column({ column }) {
                 >
                   Add
                 </Button>
-                <CloseIcon
-                  fontSize="small"
-                  sx={{
-                    color: (theme) => theme.palette.warning.light,
-                    cursor: 'pointer',
-                  }}
+                <IconButton
+                  size="small"
+                  data-no-dnd
+                  aria-label="Cancel adding card"
                   onClick={toggleOpenNewCardForm}
-                />
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
               </Box>
             </Box>
           )}

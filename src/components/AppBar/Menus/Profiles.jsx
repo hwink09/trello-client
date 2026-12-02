@@ -47,6 +47,7 @@ function Profiles() {
     <div>
       <Tooltip title="Account settings">
         <IconButton
+          aria-label="Account settings"
           onClick={handleClick}
           size="small"
           sx={{ padding: 0 }}
@@ -54,7 +55,7 @@ function Profiles() {
           aria-haspopup="true"
           aria-expanded={open ? 'true' : undefined}
         >
-          <Avatar sx={{ width: 32, height: 32 }} alt="Hwink" src={currentUser?.avatar} />
+          <Avatar sx={{ width: 32, height: 32 }} alt="" src={currentUser?.avatar} />
         </IconButton>
       </Tooltip>
 

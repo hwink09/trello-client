@@ -10,11 +10,3 @@ export const generatePlaceholderCard = ({ _id, boardId }) => ({
   columnId: _id,
   FE_PlaceholderCard: true,
 })
-
-// Loading styles apply to controls that opt in while an Axios request is pending.
-export const interceptorLoadingElements = (loading) => {
-  document.querySelectorAll('.interceptor-loading').forEach(({ style }) => {
-    style.opacity = loading ? '0.5' : 'initial'
-    style.pointerEvents = loading ? 'none' : 'initial'
-  })
-}

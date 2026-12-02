@@ -1,72 +1,83 @@
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { interceptorLoadingElements } from '~/utils/formatters'
 import { API_ROOT } from '~/utils/constants'
 
 let onUnauthorized
-let refreshTokenPromise = null
+let sessionVersion = 0
+let accessVersion = 0
+let refreshTokenPromise
 
 export const setUnauthorizedHandler = (handler) => {
   onUnauthorized = handler
 }
 
+// Login and logout wait for an earlier refresh so its Set-Cookie cannot overwrite theirs.
+export const beginSessionChange = async () => {
+  sessionVersion++
+  await refreshTokenPromise?.catch(() => {})
+}
+
+const refreshPath = '/v1/users/refresh_token'
+const isSessionBound = (config) => !config.skipSessionHandling || config.url === refreshPath
+
 const authorizeAxiosInstance = axios.create({
-  timeout: 1000 * 60 * 10,
-  // The browser sends the HTTP-only access and refresh cookies to the API.
+  baseURL: API_ROOT,
+  timeout: 60_000, // Allow for Render cold starts.
   withCredentials: true,
 })
 
-// https://axios-http.com/docs/interceptors
 authorizeAxiosInstance.interceptors.request.use((config) => {
-  // Kỹ thuật chặn spam click
-  interceptorLoadingElements(true)
+  config._sessionVersion ??= sessionVersion
+  config._accessVersion = accessVersion
   return config
 })
 
-// Interceptor Response: can thiệp vào giữa những cái response nhận về
 authorizeAxiosInstance.interceptors.response.use(
   (response) => {
-    // Kỹ thuật chặn spam click
-    interceptorLoadingElements(false)
+    if (isSessionBound(response.config) && response.config._sessionVersion !== sessionVersion) {
+      throw new axios.CanceledError()
+    }
     return response
   },
-  (error) => {
-    // Any status codes that falls outside the range of 2xx cause this function to trigger
-    // Do something with response error
-    interceptorLoadingElements(false)
-    if (axios.isCancel(error)) return Promise.reject(error)
-
+  async (error) => {
+    const original = error.config
     const status = error.response?.status
-    if (status === 401) onUnauthorized?.()
 
-    const originalRequest = error.config
-    // The API uses 410 to signal an expired access token that may be refreshed.
-    if (status === 410 && originalRequest && !originalRequest._retry) {
-      originalRequest._retry = true
+    if (axios.isCancel(error)) throw error
+    if (original && isSessionBound(original) && original._sessionVersion !== sessionVersion) {
+      throw new axios.CanceledError()
+    }
 
-      // Concurrent expired requests wait for the same cookie refresh.
-      // gọi api refresh token đồng thời gán vào refreshTokenPromise
-      if (!refreshTokenPromise) {
-        refreshTokenPromise = authorizeAxiosInstance
-          .get(`${API_ROOT}/v1/users/refresh_token`)
-          .catch((refreshError) => {
-            onUnauthorized?.()
-            throw refreshError
-          })
+    if (original && !original.skipSessionHandling && status === 410 && !original._retry) {
+      original._retry = true
+      // 410 báo JWT hết hạn. Request trả về muộn có thể dùng cookie đã refresh.
+      if (original._accessVersion === accessVersion) {
+        refreshTokenPromise ??= authorizeAxiosInstance
+          .get(refreshPath, { skipSessionHandling: true })
+          .then(() => accessVersion++)
           .finally(() => {
-            // dù api có ok hay lỗi thì vẫn luôn gán lại cái refreshTokenPromise về null như ban đầu
-            refreshTokenPromise = null
+            refreshTokenPromise = undefined
           })
+        await refreshTokenPromise
       }
 
-      // Retry only after the backend has refreshed the access cookie.
-      return refreshTokenPromise.then(() => authorizeAxiosInstance(originalRequest))
+      if (original._sessionVersion !== sessionVersion) throw new axios.CanceledError()
+      return await authorizeAxiosInstance(original)
     }
 
-    if (status !== 410) {
-      toast.error(error.response?.data?.message || error.message)
+    const sessionFailed =
+      (!original?.skipSessionHandling && (status === 401 || status === 410)) ||
+      (original?.url === refreshPath && status === 403)
+    if (sessionFailed) {
+      sessionVersion++
+      onUnauthorized?.()
     }
-    return Promise.reject(error)
+
+    if (!original?.silent && status !== 401) {
+      const message = error.response?.data?.message || error.message
+      toast.error(message, { toastId: message })
+    }
+    throw error
   },
 )
 

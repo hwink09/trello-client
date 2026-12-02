@@ -22,12 +22,12 @@ function SecurityTab() {
     register,
     handleSubmit,
     getValues,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm()
 
   const confirmChangePassword = useConfirm()
   const submitChangePassword = (data) => {
-    confirmChangePassword({
+    return confirmChangePassword({
       // Title, Description, Content...vv của gói material-ui-confirm đều có type là ReactNode nên có thể thoải sử dụng MUI components, rất tiện lợi khi cần custom styles
       title: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -44,14 +44,14 @@ function SecurityTab() {
         const { current_password, new_password } = data
 
         // Gọi API...
-        toast
+        return toast
           .promise(dispatch(updateUserAPI({ current_password, new_password })), {
             pending: 'Updating...',
           })
           .then((res) => {
             if (!res.error) {
               toast.success('Successfully changed your password, please login again!')
-              dispatch(logoutUserAPI(false))
+              return dispatch(logoutUserAPI(false))
             }
           })
       })
@@ -70,7 +70,9 @@ function SecurityTab() {
     >
       <Box
         sx={{
-          maxWidth: '1200px',
+          width: '100%',
+          maxWidth: 400,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -81,10 +83,9 @@ function SecurityTab() {
         <Box>
           <Typography variant="h5">Security Dashboard</Typography>
         </Box>
-        <form onSubmit={handleSubmit(submitChangePassword)}>
+        <form style={{ width: '100%' }} onSubmit={handleSubmit(submitChangePassword)}>
           <Box
             sx={{
-              width: '400px',
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
@@ -172,7 +173,7 @@ function SecurityTab() {
 
             <Box>
               <Button
-                className="interceptor-loading"
+                disabled={isSubmitting}
                 type="submit"
                 variant="contained"
                 color="primary"

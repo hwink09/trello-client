@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import moment from 'moment'
 import Badge from '@mui/material/Badge'
+import IconButton from '@mui/material/IconButton'
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -21,7 +22,7 @@ import {
   addNotification,
 } from '~/redux/notifications/notificationsSlice'
 import { socketIoInstance } from '~/socketClient'
-import { selectCurrentUser } from '~/redux/user/userSlice'
+import { restoreSessionAPI, selectCurrentUser } from '~/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
 
 const BOARD_INVITATION_STATUS = {
@@ -49,26 +50,58 @@ function Notifications() {
   const userId = useSelector((state) => selectCurrentUser(state)?._id)
   // Lấy dữ liệu currentNotifications từ redux
   const notifications = useSelector(selectCurrentNotifications)
+  const pendingInvitations = useSelector((state) => state.notifications.pendingInvitations)
   // Fetch lại danh sách các lời mời invitation
   const dispatch = useDispatch()
 
   useEffect(() => {
     if (!userId) return
-    const request = dispatch(fetchInvitationsAPI(userId))
-
-    const onReceiveInvitation = (invitation) => {
-      if (invitation?.inviteeId === userId) {
-        // 1. Thêm bảng ghi invitation mới nhận được vào redux
-        dispatch(addNotification(invitation))
-        // 2. Cập nhật trạng thái có thông báo mới
-        setNewNotification(true)
-      }
+    let active = true
+    let authRetryUsed = false
+    let request
+    const fetchInvitations = () => {
+      request?.abort()
+      request = dispatch(fetchInvitationsAPI(userId))
     }
+    const recoverSocket = async () => {
+      if (authRetryUsed) return
+      authRetryUsed = true
+      const result = await dispatch(restoreSessionAPI())
+      if (active && result.payload?._id === userId) socketIoInstance.connect()
+    }
+    // Load promptly if the socket is slow or offline. A successful initial connection cancels the fallback.
+    const initialFetch = setTimeout(fetchInvitations, 1000)
+    const onConnect = () => {
+      clearTimeout(initialFetch)
+      authRetryUsed = false
+      // Fetch invitations saved while the socket was disconnected.
+      fetchInvitations()
+    }
+    const onDisconnect = (reason) => {
+      if (reason === 'io server disconnect') recoverSocket()
+    }
+    const onConnectError = (error) => {
+      if (error.data?.code === 'SESSION_REQUIRED') recoverSocket()
+    }
+    const onReceiveInvitation = (invitation) => {
+      dispatch(addNotification(invitation))
+      setNewNotification(true)
+    }
+
+    socketIoInstance.on('connect', onConnect)
+    socketIoInstance.on('disconnect', onDisconnect)
+    socketIoInstance.on('connect_error', onConnectError)
     socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
-    // Cleanup function để huỷ lắng nghe sự kiện khi component unmount
+    socketIoInstance.connect()
     return () => {
-      request.abort()
+      active = false
+      clearTimeout(initialFetch)
+      request?.abort()
+      socketIoInstance.off('connect', onConnect)
+      socketIoInstance.off('disconnect', onDisconnect)
+      socketIoInstance.off('connect_error', onConnectError)
       socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
+      socketIoInstance.disconnect()
     }
   }, [dispatch, userId])
 
@@ -83,23 +116,19 @@ function Notifications() {
   return (
     <Box>
       <Tooltip title="Notifications">
-        <Badge
-          color="warning"
-          variant="dot"
-          invisible={!newNotification}
-          sx={{ cursor: 'pointer' }}
+        <IconButton
+          size="small"
+          aria-label="Notifications"
           id="basic-button-open-notification"
           aria-controls={open ? 'basic-notification-drop-down' : undefined}
-          aria-haspopup="true"
-          aria-expanded={open ? 'true' : undefined}
+          aria-haspopup="menu"
+          aria-expanded={open}
           onClick={handleClickNotificationIcon}
         >
-          <NotificationsNoneIcon
-            sx={{
-              color: newNotification ? 'yellow' : 'white',
-            }}
-          />
-        </Badge>
+          <Badge color="warning" variant="dot" invisible={!newNotification}>
+            <NotificationsNoneIcon sx={{ color: newNotification ? 'yellow' : 'white' }} />
+          </Badge>
+        </IconButton>
       </Tooltip>
 
       <Menu
@@ -153,7 +182,7 @@ function Notifications() {
                     }}
                   >
                     <Button
-                      className="interceptor-loading"
+                      disabled={Boolean(pendingInvitations[notification._id])}
                       variant="contained"
                       color="success"
                       size="small"
@@ -164,7 +193,7 @@ function Notifications() {
                       Accept
                     </Button>
                     <Button
-                      className="interceptor-loading"
+                      disabled={Boolean(pendingInvitations[notification._id])}
                       variant="contained"
                       color="secondary"
                       size="small"

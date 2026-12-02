@@ -17,6 +17,8 @@ function Auth({ register = false }) {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
+        px: 2,
+        pb: 3,
         alignItems: 'center',
         justifyContent: 'flex-start',
         background:

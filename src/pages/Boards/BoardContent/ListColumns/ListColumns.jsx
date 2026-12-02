@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'react-toastify'
 
 import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
 import Column from './Column/Column'
 import Button from '@mui/material/Button'
 import NoteAddIcon from '@mui/icons-material/NoteAdd'
@@ -23,19 +24,24 @@ function ListColumns({ boardId, columns }) {
 
   const toggleOpenNewColumnForm = () => setOpenNewColumnForm((open) => !open)
 
+  const [creatingColumn, setCreatingColumn] = useState(false)
   const addNewColumn = async () => {
-    if (!newColumnTitle) {
+    if (creatingColumn) return
+    if (!newColumnTitle.trim()) {
       toast.error('Please Enter Column Title!')
       return
     }
 
+    setCreatingColumn(true)
     try {
-      const column = await createNewColumnAPI({ title: newColumnTitle, boardId })
+      const column = await createNewColumnAPI({ title: newColumnTitle.trim(), boardId })
       dispatch(addColumnToBoard(column))
       setOpenNewColumnForm(false)
       setNewColumnTitle('')
     } catch {
       // Axios displays the request error. Keep the form open for retry.
+    } finally {
+      setCreatingColumn(false)
     }
   }
 
@@ -62,7 +68,6 @@ function ListColumns({ boardId, columns }) {
         {/* Box add new column CTA */}
         {!openNewColumnForm ? (
           <Box
-            onClick={toggleOpenNewColumnForm}
             sx={{
               minWidth: '250px',
               maxWidth: '250px',
@@ -74,6 +79,7 @@ function ListColumns({ boardId, columns }) {
           >
             <Button
               startIcon={<NoteAddIcon />}
+              onClick={toggleOpenNewColumnForm}
               sx={{
                 color: 'white',
                 width: '100%',
@@ -119,7 +125,7 @@ function ListColumns({ boardId, columns }) {
             />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Button
-                className="interceptor-loading"
+                loading={creatingColumn}
                 onClick={addNewColumn}
                 variant="contained"
                 color="success"
@@ -132,15 +138,14 @@ function ListColumns({ boardId, columns }) {
               >
                 Add Column
               </Button>
-              <CloseIcon
-                fontSize="small"
-                sx={{
-                  color: 'white',
-                  cursor: 'pointer',
-                  '&:hover': { color: (theme) => theme.palette.warning.light },
-                }}
+              <IconButton
+                size="small"
+                aria-label="Cancel adding column"
+                sx={{ color: 'white' }}
                 onClick={toggleOpenNewColumnForm}
-              />
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
             </Box>
           </Box>
         )}

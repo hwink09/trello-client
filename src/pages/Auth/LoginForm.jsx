@@ -32,16 +32,16 @@ function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm()
 
   const [searchParams] = useSearchParams()
-  // const registeredEmail = searchParams.get('registeredEmail')
+  const registeredEmail = searchParams.get('registeredEmail')
   const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
     const { email, password } = data
-    toast
+    return toast
       .promise(dispatch(loginUserAPI({ email, password })), {
         pending: 'Logging in...',
       })
@@ -51,9 +51,9 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(submitLogIn)}>
+    <form style={{ width: '100%', maxWidth: 380 }} onSubmit={handleSubmit(submitLogIn)}>
       <Zoom in={true} style={{ transitionDelay: '200ms' }}>
-        <MuiCard sx={{ minWidth: 380, maxWidth: 380, marginTop: '6em' }}>
+        <MuiCard sx={{ width: '100%', marginTop: { xs: '3em', sm: '6em' } }}>
           <Box
             sx={{
               margin: '1em',
@@ -89,7 +89,7 @@ function LoginForm() {
             }}
           >
             {verifiedEmail && (
-              <Alert severity="success" sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}>
+              <Alert severity="success" sx={{ '.MuiAlert-message': { overflowWrap: 'anywhere' } }}>
                 Your email&nbsp;
                 <Typography
                   component="span"
@@ -103,25 +103,11 @@ function LoginForm() {
                 Now you can login to enjoy our services! Have a good day!
               </Alert>
             )}
-            {/* Email verification disabled */}
-            {/*
-          {registeredEmail && (
-            <Alert
-              severity="info"
-              sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}
-            >
-              An email has been sent to&nbsp;
-              <Typography
-                variant="span"
-                sx={{ fontWeight: 'bold', '&:hover': { color: '#fdba26' } }}
-              >
-                {registeredEmail}
-              </Typography>
-              <br />
-              Please check and verify your account before logging in!
-            </Alert>
-          )}
-          */}
+            {registeredEmail && (
+              <Alert severity="info">
+                Check your email to verify your account before logging in.
+              </Alert>
+            )}
           </Box>
           <Box sx={{ padding: '0 1em 1em 1em' }}>
             <Box sx={{ marginTop: '1em' }}>
@@ -165,7 +151,7 @@ function LoginForm() {
           </Box>
           <CardActions sx={{ padding: '0 1em 1em 1em' }}>
             <Button
-              className="interceptor-loading"
+              disabled={isSubmitting}
               type="submit"
               variant="contained"
               color="primary"

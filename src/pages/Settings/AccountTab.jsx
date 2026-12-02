@@ -30,7 +30,7 @@ function AccountTab() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: initialGeneralForm,
   })
@@ -40,7 +40,7 @@ function AccountTab() {
     // Nếu không có sự thay đổi gì về displayname thì không làm gì cả
     if (displayName === currentUser?.displayName) return
     // Gọi API...
-    toast
+    return toast
       .promise(dispatch(updateUserAPI({ displayName })), {
         pending: 'Updating...',
       })
@@ -83,7 +83,9 @@ function AccountTab() {
     >
       <Box
         sx={{
-          maxWidth: '1200px',
+          width: '100%',
+          maxWidth: 400,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -91,16 +93,17 @@ function AccountTab() {
           gap: 3,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, maxWidth: '100%' }}>
           <Box>
             <Avatar
               sx={{ width: 84, height: 84, mb: 1 }}
-              alt="HwwinkDev"
+              alt={currentUser?.displayName}
               src={currentUser?.avatar}
             />
             <Tooltip title="Upload a new image to update your avatar immediately.">
               <Button
                 component="label"
+                sx={{ '&:focus-within': { outline: '2px solid', outlineOffset: 2 } }}
                 variant="contained"
                 size="small"
                 startIcon={<CloudUploadIcon />}
@@ -110,16 +113,15 @@ function AccountTab() {
               </Button>
             </Tooltip>
           </Box>
-          <Box>
+          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <Typography variant="h6">{currentUser?.displayName}</Typography>
             <Typography sx={{ color: 'grey' }}>@{currentUser?.username}</Typography>
           </Box>
         </Box>
 
-        <form onSubmit={handleSubmit(submitChangeGeneralInformation)}>
+        <form style={{ width: '100%' }} onSubmit={handleSubmit(submitChangeGeneralInformation)}>
           <Box
             sx={{
-              width: '400px',
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
@@ -190,7 +192,7 @@ function AccountTab() {
 
             <Box>
               <Button
-                className="interceptor-loading"
+                disabled={isSubmitting}
                 type="submit"
                 variant="contained"
                 color="primary"

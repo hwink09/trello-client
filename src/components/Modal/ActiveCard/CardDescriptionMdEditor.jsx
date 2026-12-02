@@ -13,14 +13,19 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
   const { mode, systemMode } = useColorScheme()
   const colorMode = mode === 'system' ? systemMode : mode
   const [draft, setDraft] = useState(null)
+  const [saving, setSaving] = useState(false)
   const description = cardDescriptionProp ?? ''
 
   const saveDescription = async () => {
+    if (saving) return
+    setSaving(true)
     try {
       await handleUpdateCardDescription(draft)
       setDraft(null)
     } catch {
       // Axios already reports request errors. Preserve the draft for retry.
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -28,7 +33,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
     <Box sx={{ mt: -4 }}>
       {draft !== null ? (
         <Box sx={{ mt: 5, display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Box data-color-mode={colorMode}>
+          <Box data-color-mode={colorMode} sx={{ overflowWrap: 'anywhere' }}>
             <MDEditor
               value={draft}
               onChange={(value) => setDraft(value ?? '')}
@@ -40,7 +45,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDescript
           <Button
             sx={{ alignSelf: 'flex-end' }}
             onClick={saveDescription}
-            className="interceptor-loading"
+            loading={saving}
             type="button"
             variant="contained"
             size="small"

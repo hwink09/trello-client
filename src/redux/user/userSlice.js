@@ -1,54 +1,110 @@
-import authorizeAxiosInstance from '~/utils/authorizeAxios'
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { API_ROOT } from '~/utils/constants'
 import { toast } from 'react-toastify'
+import authorizeAxiosInstance, { beginSessionChange } from '~/utils/authorizeAxios'
 
-// Các hành động gọi API (bất đồng bộ) và cập nhật dữ liệu vào Redux, dùng Middleware createAsyncThunk đi kèm với extraReducers
-// https://redux-toolkit.js.org/api/createAsyncThunk
-export const loginUserAPI = createAsyncThunk('user/loginUserAPI', async (data) => {
-  const res = await authorizeAxiosInstance.post(`${API_ROOT}/v1/users/login`, data)
+export const restoreSessionAPI = createAsyncThunk(
+  'user/restoreSessionAPI',
+  async (_, { signal }) => {
+    const res = await authorizeAxiosInstance.get('/v1/users/me', { signal, silent: true })
+    return res.data
+  },
+  {
+    condition: (_, { getState }) =>
+      !getState().user.sessionRequestId && !getState().user.authPending,
+  },
+)
 
-  // axios sẽ trả kết quả về qua property của nó là data
-  return res.data
-})
+export const loginUserAPI = createAsyncThunk(
+  'user/loginUserAPI',
+  async (data) => {
+    await beginSessionChange()
+    const res = await authorizeAxiosInstance.post('/v1/users/login', data, {
+      skipSessionHandling: true,
+    })
+    return res.data
+  },
+  { condition: (_, { getState }) => !getState().user.authPending },
+)
 
 export const logoutUserAPI = createAsyncThunk(
   'user/logoutUserAPI',
   async (showSuccessMessage = true) => {
-    const res = await authorizeAxiosInstance.delete(`${API_ROOT}/v1/users/logout`)
-    if (showSuccessMessage) {
-      toast.success('Logout successfully!')
-    }
+    await beginSessionChange()
+    const res = await authorizeAxiosInstance.delete('/v1/users/logout', {
+      skipSessionHandling: true,
+    })
+    if (showSuccessMessage) toast.success('Logout successfully!')
     return res.data
   },
+  { condition: (_, { getState }) => !getState().user.authPending },
 )
 
 export const updateUserAPI = createAsyncThunk('user/updateUserAPI', async (data) => {
-  const res = await authorizeAxiosInstance.put(`${API_ROOT}/v1/users/update`, data)
+  const res = await authorizeAxiosInstance.put('/v1/users/update', data)
   return res.data
 })
 
+const signedOut = {
+  currentUser: null,
+  sessionStatus: 'anonymous',
+  sessionRequestId: null,
+  authPending: false,
+}
+
 const userSlice = createSlice({
   name: 'user',
-  initialState: { currentUser: null },
-
-  // ExtraReducers: Nơi xử lý dữ liệu bất đồng bộ
+  initialState: { ...signedOut, sessionStatus: 'checking' },
+  reducers: {
+    clearSession: () => signedOut,
+  },
+  // Dữ liệu đã lưu chỉ là hồ sơ dự phòng; API /me xác nhận phiên trước khi mở route.
   extraReducers: (builder) => {
-    builder.addCase(loginUserAPI.fulfilled, (state, action) => {
-      state.currentUser = action.payload
-    })
-    builder.addCase(logoutUserAPI.fulfilled, (state) => {
-      state.currentUser = null
-    })
-    builder.addCase(updateUserAPI.fulfilled, (state, action) => {
-      state.currentUser = action.payload
-    })
+    builder
+      .addCase(restoreSessionAPI.pending, (state, { meta }) => {
+        state.sessionRequestId = meta.requestId
+        if (!state.currentUser || state.sessionStatus !== 'authenticated')
+          state.sessionStatus = 'checking'
+      })
+      .addCase(restoreSessionAPI.fulfilled, (state, { meta, payload }) => {
+        if (state.sessionRequestId !== meta.requestId) return
+        state.sessionRequestId = null
+        state.currentUser = payload
+        state.sessionStatus = 'authenticated'
+      })
+      .addCase(restoreSessionAPI.rejected, (state, { meta }) => {
+        if (state.sessionRequestId !== meta.requestId) return
+        state.sessionRequestId = null
+        if (state.sessionStatus !== 'authenticated') state.sessionStatus = 'unavailable'
+      })
+      .addCase(loginUserAPI.pending, (state) => {
+        state.authPending = true
+        state.sessionRequestId = null
+        if (state.sessionStatus === 'checking') state.sessionStatus = 'anonymous'
+      })
+      .addCase(loginUserAPI.fulfilled, (state, { payload }) => {
+        state.authPending = false
+        state.currentUser = payload
+        state.sessionStatus = 'authenticated'
+      })
+      .addCase(loginUserAPI.rejected, (state) => {
+        state.authPending = false
+      })
+      .addCase(logoutUserAPI.pending, (state) => {
+        state.authPending = true
+        state.sessionRequestId = null
+      })
+      .addCase(logoutUserAPI.fulfilled, () => signedOut)
+      .addCase(logoutUserAPI.rejected, (state) => {
+        state.authPending = false
+      })
+      .addCase(updateUserAPI.fulfilled, (state, { payload }) => {
+        if (state.currentUser?._id === payload._id) state.currentUser = payload
+      })
   },
 })
 
-// Selectors: là nơi dành cho các components bên dưới gọi bằng hook useSelector() để lấy dữ liệu từ trong kho Redux store ra sử dụng
-export const selectCurrentUser = (state) => {
-  return state.user.currentUser
-}
-
+export const { clearSession } = userSlice.actions
+export const selectSessionStatus = (state) => state.user.sessionStatus
+export const selectCurrentUser = (state) =>
+  state.user.sessionStatus === 'authenticated' ? state.user.currentUser : null
 export const userReducer = userSlice.reducer

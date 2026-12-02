@@ -1,4 +1,7 @@
-import Button from '@mui/material/Button'
+import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
+import CardActionArea from '@mui/material/CardActionArea'
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
 import Typography from '@mui/material/Typography'
 import { Card as MuiCard } from '@mui/material'
 import CardActions from '@mui/material/CardActions'
@@ -14,15 +17,26 @@ import { CSS } from '@dnd-kit/utilities'
 import { useDispatch } from 'react-redux'
 import { openActiveCard } from '~/redux/activeCard/activeCardSlice'
 
-function Card({ card }) {
+function Card({ card, overlay = false }) {
   const dispatch = useDispatch()
 
   const setActiveCard = () => dispatch(openActiveCard(card))
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: card._id,
+  const disabled = overlay || card.FE_PlaceholderCard
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: overlay ? `overlay-${card._id}` : card._id,
+    disabled: { draggable: disabled, droppable: disabled },
     data: { ...card },
   })
+  const { onKeyDown, ...pointerListeners } = listeners ?? {}
 
   const sortableStyles = {
     // touchAction: 'none',
@@ -38,43 +52,69 @@ function Card({ card }) {
 
   return (
     <MuiCard
-      onClick={setActiveCard}
       ref={setNodeRef}
       style={sortableStyles}
-      {...attributes}
-      {...listeners}
+      {...pointerListeners}
+      inert={overlay || undefined}
       sx={{
-        cursor: 'pointer',
+        position: 'relative',
         boxShadow: '0 1px 1px rgba(0, 0, 0, 0.2)',
         overflow: 'unset',
         display: card?.FE_PlaceholderCard ? 'none' : 'block',
         border: '1px solid transparent',
       }}
     >
-      {card?.cover && <CardMedia sx={{ height: 140 }} image={card?.cover} />}
-      <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
-        <Typography>{card?.title}</Typography>
-      </CardContent>
-      {hasCardActions && (
-        <CardActions sx={{ p: '0 4px 8px 4px' }}>
-          {!!card?.memberIds?.length && (
-            <Button size="small" startIcon={<GroupIcon />}>
-              {card?.memberIds?.length}
-            </Button>
-          )}
-
-          {!!card?.comments?.length && (
-            <Button size="small" startIcon={<CommentIcon />}>
-              {card?.comments?.length}
-            </Button>
-          )}
-
-          {!!card?.attachments?.length && (
-            <Button size="small" startIcon={<AttachmentIcon />}>
-              {card?.attachments?.length}
-            </Button>
-          )}
-        </CardActions>
+      <CardActionArea
+        onClick={setActiveCard}
+        aria-label={`Open card ${card.title}`}
+        sx={{ '&.Mui-focusVisible': { outline: '2px solid', outlineOffset: -2 } }}
+      >
+        {card?.cover && (
+          <CardMedia component="span" sx={{ display: 'block', height: 140 }} image={card?.cover} />
+        )}
+        <CardContent component="span" sx={{ display: 'block', p: 1.5, pr: 5 }}>
+          <Typography component="span" sx={{ overflowWrap: 'anywhere' }}>
+            {card?.title}
+          </Typography>
+        </CardContent>
+        {hasCardActions && (
+          <CardActions component="span" sx={{ px: 1.5 }}>
+            {[
+              { count: card.memberIds?.length, name: 'Members', Icon: GroupIcon },
+              { count: card.comments?.length, name: 'Comments', Icon: CommentIcon },
+              { count: card.attachments?.length, name: 'Attachments', Icon: AttachmentIcon },
+            ].map(({ count, name, Icon }) =>
+              count ? (
+                <Box
+                  key={name}
+                  component="span"
+                  title={name}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    color: 'text.secondary',
+                  }}
+                >
+                  <Icon fontSize="small" />
+                  {count}
+                </Box>
+              ) : null,
+            )}
+          </CardActions>
+        )}
+      </CardActionArea>
+      {!disabled && (
+        <IconButton
+          size="small"
+          {...attributes}
+          aria-label={`Move card ${card.title}`}
+          ref={setActivatorNodeRef}
+          onKeyDown={onKeyDown}
+          sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'background.paper' }}
+        >
+          <DragIndicatorIcon fontSize="small" />
+        </IconButton>
       )}
     </MuiCard>
   )

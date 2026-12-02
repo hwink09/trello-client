@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import Box from '@mui/material/Box'
-import Modal from '@mui/material/Modal'
-import Typography from '@mui/material/Typography'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import ButtonBase from '@mui/material/ButtonBase'
+import IconButton from '@mui/material/IconButton'
 import LibraryAddIcon from '@mui/icons-material/LibraryAdd'
 import CancelIcon from '@mui/icons-material/Cancel'
 import { useForm, Controller } from 'react-hook-form'
@@ -19,9 +23,12 @@ import { styled } from '@mui/material/styles'
 
 import { createNewBoardAPI } from '~/apis'
 
-const SidebarItem = styled(Box)(({ theme }) => ({
+const SidebarItem = styled(ButtonBase)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'flex-start',
+  textAlign: 'left',
+  '&.Mui-focusVisible': { outline: '2px solid', outlineOffset: 2 },
   gap: '8px',
   cursor: 'pointer',
   backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
@@ -44,7 +51,6 @@ const BOARD_TYPES = {
 
 /**
  * Bản chất của cái component SidebarCreateBoardModal này chúng ta sẽ trả về một cái SidebarItem để hiển thị ở màn Board List cho phù hợp giao diện bên đó, đồng thời nó cũng chứa thêm một cái Modal để xử lý riêng form create board nhé.
- * Note: Modal là một low-component mà bọn MUI sử dụng bên trong những thứ như Dialog, Drawer, Menu, Popover. Ở đây dĩ nhiên chúng ta có thể sử dụng Dialog cũng không thành vấn đề gì, nhưng sẽ sử dụng Modal để dễ linh hoạt tùy biến giao diện từ con số 0 cho phù hợp với mọi nhu cầu nhé.
  */
 function SidebarCreateBoardModal({ afterBoardCreate }) {
   const {
@@ -52,7 +58,7 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm()
 
   const [isOpen, setIsOpen] = useState(false)
@@ -80,165 +86,153 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
         Create a new board
       </SidebarItem>
 
-      <Modal
+      <Dialog
+        fullWidth
+        maxWidth="sm"
         open={isOpen}
-        // onClose={handleCloseModal} // chỉ sử dụng onClose trong trường hợp muốn đóng Modal bằng nút ESC hoặc click ra ngoài Modal
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
+        onClose={(_event, reason) => {
+          if (reason === 'escapeKeyDown') handleCloseModal()
+        }}
+        aria-labelledby="create-board-title"
+        slotProps={{
+          paper: {
+            sx: {
+              m: { xs: 2, sm: 4 },
+              width: { xs: 'calc(100% - 32px)', sm: 'calc(100% - 64px)' },
+              maxHeight: { xs: 'calc(100% - 32px)', sm: 'calc(100% - 64px)' },
+              borderRadius: 2,
+              bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : 'white'),
+            },
+          },
+        }}
       >
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            width: 600,
-            boxShadow: 24,
-            borderRadius: '8px',
-            border: 'none',
-            outline: 0,
-            padding: '20px 30px',
-            backgroundColor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : 'white'),
-          }}
-        >
-          <Box
-            sx={{
-              position: 'absolute',
-              top: '10px',
-              right: '10px',
-              cursor: 'pointer',
-            }}
+        <Box sx={{ display: 'flex', alignItems: 'center', pr: { xs: 2, sm: 3 } }}>
+          <DialogTitle
+            id="create-board-title"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, px: { xs: 2, sm: 3 } }}
           >
-            <CancelIcon
-              color="error"
-              sx={{ '&:hover': { color: 'error.light' } }}
-              onClick={handleCloseModal}
-            />
-          </Box>
-          <Box id="modal-modal-title" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <LibraryAddIcon />
-            <Typography variant="h6" component="h2">
-              {' '}
-              Create a new board
-            </Typography>
-          </Box>
-          <Box id="modal-modal-description" sx={{ my: 2 }}>
-            <form onSubmit={handleSubmit(submitCreateNewBoard)}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <Box>
-                  <TextField
-                    fullWidth
-                    label="Title"
-                    type="text"
-                    variant="outlined"
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <AbcIcon fontSize="small" />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
-                    {...register('title', {
-                      required: FIELD_REQUIRED_MESSAGE,
-                      minLength: {
-                        value: 3,
-                        message: 'Min Length is 3 characters',
-                      },
-                      maxLength: {
-                        value: 50,
-                        message: 'Max Length is 50 characters',
-                      },
-                    })}
-                    error={!!errors['title']}
-                  />
-                  <FieldErrorAlert errors={errors} fieldName={'title'} />
-                </Box>
-
-                <Box>
-                  <TextField
-                    fullWidth
-                    label="Description"
-                    type="text"
-                    variant="outlined"
-                    multiline
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <DescriptionOutlinedIcon fontSize="small" />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
-                    {...register('description', {
-                      required: FIELD_REQUIRED_MESSAGE,
-                      minLength: {
-                        value: 3,
-                        message: 'Min Length is 3 characters',
-                      },
-                      maxLength: {
-                        value: 255,
-                        message: 'Max Length is 255 characters',
-                      },
-                    })}
-                    error={!!errors['description']}
-                  />
-                  <FieldErrorAlert errors={errors} fieldName={'description'} />
-                </Box>
-
-                {/*
-                 * Controller connects MUI RadioGroup's selected value to React Hook Form.
-                 * https://mui.com/material-ui/react-radio-button/
-                 */}
-                {/*
-                 * Lưu ý đối với RadioGroup của MUI thì không thể dùng register tương tự TextField được mà phải sử dụng <Controller /> và props "control" của react-hook-form như cách làm dưới đây
-                 * https://stackoverflow.com/a/73336101
-                 * https://mui.com/material-ui/react-radio-button/
-                 */}
-                <Controller
-                  name="type"
-                  defaultValue={BOARD_TYPES.PUBLIC}
-                  control={control}
-                  render={({ field }) => (
-                    <RadioGroup
-                      {...field}
-                      row
-                      onChange={(event, value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <FormControlLabel
-                        value={BOARD_TYPES.PUBLIC}
-                        control={<Radio size="small" />}
-                        label="Public"
-                        labelPlacement="start"
-                      />
-                      <FormControlLabel
-                        value={BOARD_TYPES.PRIVATE}
-                        control={<Radio size="small" />}
-                        label="Private"
-                        labelPlacement="start"
-                      />
-                    </RadioGroup>
-                  )}
-                />
-
-                <Box sx={{ alignSelf: 'flex-end' }}>
-                  <Button
-                    className="interceptor-loading"
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                  >
-                    Create
-                  </Button>
-                </Box>
-              </Box>
-            </form>
-          </Box>
+            Create a new board
+          </DialogTitle>
+          <IconButton aria-label="Close create board" color="error" onClick={handleCloseModal}>
+            <CancelIcon />
+          </IconButton>
         </Box>
-      </Modal>
+        <DialogContent sx={{ pt: 1, px: { xs: 2, sm: 3 } }}>
+          <form id="create-board-form" onSubmit={handleSubmit(submitCreateNewBoard)}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box>
+                <TextField
+                  fullWidth
+                  label="Title"
+                  type="text"
+                  variant="outlined"
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <AbcIcon fontSize="small" />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  {...register('title', {
+                    required: FIELD_REQUIRED_MESSAGE,
+                    minLength: {
+                      value: 3,
+                      message: 'Min Length is 3 characters',
+                    },
+                    maxLength: {
+                      value: 50,
+                      message: 'Max Length is 50 characters',
+                    },
+                  })}
+                  error={!!errors['title']}
+                />
+                <FieldErrorAlert errors={errors} fieldName={'title'} />
+              </Box>
+
+              <Box>
+                <TextField
+                  fullWidth
+                  label="Description"
+                  type="text"
+                  variant="outlined"
+                  multiline
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <DescriptionOutlinedIcon fontSize="small" />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  {...register('description', {
+                    required: FIELD_REQUIRED_MESSAGE,
+                    minLength: {
+                      value: 3,
+                      message: 'Min Length is 3 characters',
+                    },
+                    maxLength: {
+                      value: 255,
+                      message: 'Max Length is 255 characters',
+                    },
+                  })}
+                  error={!!errors['description']}
+                />
+                <FieldErrorAlert errors={errors} fieldName={'description'} />
+              </Box>
+
+              {/*
+               * Controller connects MUI RadioGroup's selected value to React Hook Form.
+               * https://mui.com/material-ui/react-radio-button/
+               */}
+              {/*
+               * Lưu ý đối với RadioGroup của MUI thì không thể dùng register tương tự TextField được mà phải sử dụng <Controller /> và props "control" của react-hook-form như cách làm dưới đây
+               * https://stackoverflow.com/a/73336101
+               * https://mui.com/material-ui/react-radio-button/
+               */}
+              <Controller
+                name="type"
+                defaultValue={BOARD_TYPES.PUBLIC}
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup
+                    {...field}
+                    row
+                    onChange={(event, value) => field.onChange(value)}
+                    value={field.value}
+                  >
+                    <FormControlLabel
+                      value={BOARD_TYPES.PUBLIC}
+                      control={<Radio size="small" />}
+                      label="Public"
+                      labelPlacement="start"
+                    />
+                    <FormControlLabel
+                      value={BOARD_TYPES.PRIVATE}
+                      control={<Radio size="small" />}
+                      label="Private"
+                      labelPlacement="start"
+                    />
+                  </RadioGroup>
+                )}
+              />
+            </Box>
+          </form>
+        </DialogContent>
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: 2 }}>
+          <Button
+            form="create-board-form"
+            disabled={isSubmitting}
+            type="submit"
+            variant="contained"
+          >
+            Create
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   )
 }

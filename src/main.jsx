@@ -19,10 +19,10 @@ import { BrowserRouter } from 'react-router-dom'
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistStore } from 'redux-persist'
 import { setUnauthorizedHandler } from '~/utils/authorizeAxios'
-import { logoutUserAPI } from '~/redux/user/userSlice'
+import { clearSession } from '~/redux/user/userSlice'
 
 // Wire the interceptor at startup to keep the HTTP client independent of Redux.
-setUnauthorizedHandler(() => store.dispatch(logoutUserAPI(false)))
+setUnauthorizedHandler(() => store.dispatch(clearSession()))
 const persistor = persistStore(store)
 
 createRoot(document.getElementById('root')).render(

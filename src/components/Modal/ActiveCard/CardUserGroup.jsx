@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Avatar from '@mui/material/Avatar'
+import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Popover from '@mui/material/Popover'
 import AddIcon from '@mui/icons-material/Add'
@@ -45,18 +46,16 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
     <Box sx={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
       {cardMembers.map((user) => (
         <Tooltip title={user.displayName} key={user._id}>
-          <Avatar
-            sx={{ width: 34, height: 34, cursor: 'pointer' }}
-            alt={user.displayName}
-            src={user.avatar}
-          />
+          <Avatar sx={{ width: 34, height: 34 }} alt={user.displayName} src={user.avatar} />
         </Tooltip>
       ))}
 
       {/* Nút này để mở popover thêm member */}
       <Tooltip title="Add new member">
-        <Box
-          aria-describedby={popoverId}
+        <IconButton
+          aria-label="Manage card members"
+          aria-expanded={isOpenPopover}
+          aria-controls={popoverId}
           onClick={handleTogglePopover}
           sx={{
             width: 36,
@@ -78,7 +77,7 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
           }}
         >
           <AddIcon fontSize="small" />
-        </Box>
+        </IconButton>
       </Tooltip>
 
       {/* Khi Click vào + ở trên thì sẽ mở popover hiện toàn bộ users trong board để người dùng Click chọn thêm vào card  */}
@@ -93,19 +92,24 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
           {boardUsers.map((user) => (
             <Tooltip title={user.displayName} key={user._id}>
               {/* Cách làm Avatar kèm badge icon: https://mui.com/material-ui/react-avatar/#with-badge */}
-              <Badge
-                sx={{ cursor: 'pointer' }}
-                overlap="rectangular"
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                badgeContent={
-                  cardMemberIds.includes(user._id) ? (
-                    <CheckCircleIcon fontSize="small" sx={{ color: '#1877F2' }} />
-                  ) : null
-                }
+              <IconButton
+                size="small"
+                aria-label={user.displayName}
+                aria-pressed={cardMemberIds.includes(user._id)}
                 onClick={() => handleUpdateCardMembers(user)}
               >
-                <Avatar sx={{ width: 34, height: 34 }} alt={user.displayName} src={user.avatar} />
-              </Badge>
+                <Badge
+                  overlap="rectangular"
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                  badgeContent={
+                    cardMemberIds.includes(user._id) ? (
+                      <CheckCircleIcon fontSize="small" sx={{ color: '#1877F2' }} />
+                    ) : null
+                  }
+                >
+                  <Avatar sx={{ width: 34, height: 34 }} alt="" src={user.avatar} />
+                </Badge>
+              </IconButton>
             </Tooltip>
           ))}
         </Box>

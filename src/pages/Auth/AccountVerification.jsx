@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import { createSearchParams, Navigate, useSearchParams } from 'react-router-dom'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
@@ -6,10 +6,12 @@ import { verifyUserAPI } from '~/apis'
 
 function VerifyAccount({ email, token }) {
   const [status, setStatus] = useState('pending')
+  const requestRef = useRef(null)
 
   useEffect(() => {
     let active = true
-    verifyUserAPI({ email, token }).then(
+    requestRef.current ??= verifyUserAPI({ email, token })
+    requestRef.current.then(
       () => {
         if (active) setStatus('verified')
       },
@@ -26,7 +28,7 @@ function VerifyAccount({ email, token }) {
   if (status === 'failed') return <Alert severity="error">Unable to verify your account.</Alert>
   if (status === 'pending') return <PageLoadingSpinner caption="Verifying your account..." />
 
-  return <Navigate to={`/login?${createSearchParams({ verifiedEmail: email })}`} />
+  return <Navigate to={`/login?${createSearchParams({ verifiedEmail: email })}`} replace />
 }
 
 function AccountVerification() {

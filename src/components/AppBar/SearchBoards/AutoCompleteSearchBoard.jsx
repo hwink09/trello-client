@@ -12,7 +12,7 @@ import { useDebounceFn } from '~/customHooks/useDebounceFn'
  * Hướng dẫn & ví dụ cái Autocomplele của MUI ở đây:
  * https://mui.com/material-ui/react-autocomplete/#asynchronous-requests
  */
-function AutoCompleteSearchBoard() {
+function AutoCompleteSearchBoard({ autoFocus, onSelect }) {
   const navigate = useNavigate()
 
   // State xử lý hiển thị kết quả fetch về từ API
@@ -62,7 +62,9 @@ function AutoCompleteSearchBoard() {
   }
 
   const handleSelectedBoard = (_event, board) => {
-    if (board) navigate(`/boards/${board._id}`)
+    if (!board) return
+    navigate(`/boards/${board._id}`)
+    onSelect?.()
   }
 
   return (
@@ -102,6 +104,7 @@ function AutoCompleteSearchBoard() {
           {...params}
           label="Type to search..."
           size="small"
+          autoFocus={autoFocus}
           slotProps={{
             ...params.slotProps,
             input: {
