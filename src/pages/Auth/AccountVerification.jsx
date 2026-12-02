@@ -21,7 +21,7 @@ function VerificationRecovery({ email, message, canResend = false }) {
           </Typography>
           <Alert severity="error">{message}</Alert>
           <Stack sx={{ alignItems: 'center' }}>
-            {canResend && <ResendVerification getEmail={() => email} />}
+            {canResend && <ResendVerification email={email} />}
             <Button component={Link} to="/login" replace>
               Back to login
             </Button>

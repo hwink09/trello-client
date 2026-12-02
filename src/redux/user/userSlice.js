@@ -16,12 +16,20 @@ export const restoreSessionAPI = createAsyncThunk(
 
 export const loginUserAPI = createAsyncThunk(
   'user/loginUserAPI',
-  async (data) => {
+  async (data, { rejectWithValue }) => {
     await beginSessionChange()
-    const res = await authorizeAxiosInstance.post('/v1/users/login', data, {
-      skipSessionHandling: true,
-    })
-    return res.data
+    try {
+      const res = await authorizeAxiosInstance.post('/v1/users/login', data, {
+        skipSessionHandling: true,
+      })
+      return res.data
+    } catch (error) {
+      const { status, data: response } = error.response ?? {}
+      if (status === 406 && response?.message === 'Account is not active!') {
+        return rejectWithValue({ requiresVerification: true })
+      }
+      throw error
+    }
   },
   { condition: (_, { getState }) => !getState().user.authPending },
 )

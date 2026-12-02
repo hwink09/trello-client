@@ -64,13 +64,17 @@ function RegisterForm() {
           <Typography component="h1" variant="h6">
             Verify your email
           </Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>{registration.email}</Typography>
           <Alert severity={registration.deliveryFailed ? 'warning' : 'info'}>
             {registration.deliveryFailed
               ? 'Your account is ready for verification. Request a new email to activate it.'
               : 'Check your inbox and spam folder for the verification link.'}
           </Alert>
           <Stack sx={{ alignItems: 'center' }}>
-            <ResendVerification getEmail={() => registration.email} />
+            <ResendVerification
+              email={registration.email}
+              initialCooldown={!registration.deliveryFailed}
+            />
             <Button component={Link} to="/login">
               Go to login
             </Button>

@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -11,6 +12,7 @@ import TextField from '@mui/material/TextField'
 import Zoom from '@mui/material/Zoom'
 import Alert from '@mui/material/Alert'
 import { useForm } from 'react-hook-form'
+import ResendVerification from '~/components/Auth/ResendVerification'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 
 import {
@@ -28,25 +30,35 @@ import { toast } from 'react-toastify'
 function LoginForm() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const [verificationEmail, setVerificationEmail] = useState(null)
+  const loginEmailRef = useRef(null)
 
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm()
+  const emailField = register('email', {
+    required: FIELD_REQUIRED_MESSAGE,
+    pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE },
+  })
 
   const [searchParams] = useSearchParams()
   const verifiedEmail = searchParams.get('verifiedEmail')
 
   const submitLogIn = (data) => {
     const { email, password } = data
+    loginEmailRef.current = email
     return toast
       .promise(dispatch(loginUserAPI({ email, password })), {
         pending: 'Logging in...',
       })
-      .then((res) => {
-        if (!res.error) {
+      .then((result) => {
+        if (loginUserAPI.fulfilled.match(result)) {
           navigate('/')
+        } else if (loginEmailRef.current === email && getValues('email') === email) {
+          setVerificationEmail(result.payload?.requiresVerification ? email : null)
         }
       })
   }
@@ -105,7 +117,7 @@ function LoginForm() {
               </Alert>
             )}
           </Box>
-          <form onSubmit={handleSubmit(submitLogIn)}>
+          <form onSubmit={(event) => handleSubmit(submitLogIn)(event)}>
             <Box sx={{ padding: '0 1em 1em 1em' }}>
               <Box sx={{ marginTop: '1em' }}>
                 <TextField
@@ -116,13 +128,12 @@ function LoginForm() {
                   type="text"
                   variant="outlined"
                   error={!!errors['email']}
-                  {...register('email', {
-                    required: FIELD_REQUIRED_MESSAGE,
-                    pattern: {
-                      value: EMAIL_RULE,
-                      message: EMAIL_RULE_MESSAGE,
-                    },
-                  })}
+                  {...emailField}
+                  onChange={(event) => {
+                    loginEmailRef.current = null
+                    setVerificationEmail(null)
+                    emailField.onChange(event)
+                  }}
                 />
                 <FieldErrorAlert errors={errors} fieldName={'email'} />
               </Box>
@@ -159,6 +170,9 @@ function LoginForm() {
               </Button>
             </CardActions>
           </form>
+          <Box sx={{ textAlign: 'center' }}>
+            <ResendVerification email={verificationEmail} hidden={!verificationEmail} />
+          </Box>
           <Box sx={{ padding: '0 1em 1em 1em', textAlign: 'center' }}>
             <Typography>Don&apos;t have an account? Sign up now.</Typography>
             <Link to="/register" style={{ textDecoration: 'none' }}>

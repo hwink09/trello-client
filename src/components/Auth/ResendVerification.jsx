@@ -1,10 +1,6 @@
-import { useEffect, useState, useRef } from 'react'
-import Box from '@mui/material/Box'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
+import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
@@ -21,15 +17,15 @@ function retryDelay(header, now) {
   return Number.isFinite(date) ? Math.max(0, date - now) : COOLDOWN_SECONDS * 1000
 }
 
-function ResendVerification({ getEmail }) {
-  const [open, setOpen] = useState(false)
+function ResendVerification({ email, initialCooldown = false, hidden = false }) {
   const [pending, setPending] = useState(false)
-  const [retryAt, setRetryAt] = useState(0)
-  const [secondsLeft, setSecondsLeft] = useState(0)
+  const [retryAt, setRetryAt] = useState(() =>
+    initialCooldown ? Date.now() + COOLDOWN_SECONDS * 1000 : 0,
+  )
+  const [secondsLeft, setSecondsLeft] = useState(initialCooldown ? COOLDOWN_SECONDS : 0)
   const requestRef = useRef(null)
   const {
     register,
-    reset,
     setError,
     handleSubmit,
     formState: { errors },
@@ -56,22 +52,12 @@ function ResendVerification({ getEmail }) {
         timer = window.setTimeout(tick, remainingMs % 1000 || 1000)
       }
     }
-    timer = window.setTimeout(tick, 1000)
+    const remainingMs = Math.max(0, retryAt - Date.now())
+    timer = window.setTimeout(tick, remainingMs % 1000 || Math.min(remainingMs, 1000))
     return () => window.clearTimeout(timer)
   }, [retryAt])
 
-  const showDialog = () => {
-    reset({ email: getEmail() || '' })
-    setOpen(true)
-  }
-
-  const closeDialog = () => {
-    if (!requestRef.current) {
-      setOpen(false)
-    }
-  }
-
-  const resend = async ({ email }) => {
+  const resend = async (recipient) => {
     const now = Date.now()
     if (requestRef.current || now < retryAt) {
       return
@@ -88,11 +74,11 @@ function ResendVerification({ getEmail }) {
     }
 
     try {
-      await resendVerificationEmailAPI({ email }, { signal: request.signal })
+      await resendVerificationEmailAPI({ email: recipient }, { signal: request.signal })
       if (!request.signal.aborted) {
         startCooldown()
         toast.success(
-          'If your account requires verification, a verification email will be sent. Please check your inbox and spam folder.',
+          'Request received. If your account still needs verification, check your inbox and spam folder for an email.',
         )
       }
     } catch (error) {
@@ -101,10 +87,12 @@ function ResendVerification({ getEmail }) {
       }
       const status = error.response?.status
       if (status === 429) {
-        startCooldown(error.response.headers['retry-after'])
+        startCooldown(error.response.headers?.['retry-after'])
         toast.error('Too many requests. Please wait before trying again.')
-      } else if (status === 422) {
+      } else if (status === 422 && !email) {
         setError('email', { message: EMAIL_RULE_MESSAGE }, { shouldFocus: true })
+      } else if (status === 422) {
+        toast.error(EMAIL_RULE_MESSAGE)
       } else {
         toast.error('Unable to request a verification email. Please try again.')
       }
@@ -116,46 +104,47 @@ function ResendVerification({ getEmail }) {
     }
   }
 
-  return (
-    <>
-      <Button type="button" onClick={showDialog}>
-        Resend verification email
-      </Button>
-      <Dialog
-        open={open}
-        onClose={closeDialog}
+  if (hidden) return null
+
+  const button = (
+    <Button
+      type={email ? 'button' : 'submit'}
+      onClick={email ? () => resend(email) : undefined}
+      loading={pending}
+      disabled={secondsLeft > 0}
+    >
+      {pending
+        ? 'Sending...'
+        : secondsLeft > 0
+          ? `Resend in ${secondsLeft}s`
+          : 'Resend verification email'}
+    </Button>
+  )
+
+  return email ? (
+    button
+  ) : (
+    <Stack
+      component="form"
+      noValidate
+      onSubmit={(event) => handleSubmit(({ email: recipient }) => resend(recipient))(event)}
+      spacing={1}
+      sx={{ width: '100%', alignItems: 'center' }}
+    >
+      <TextField
+        id="resend-verification-email"
         fullWidth
-        maxWidth="xs"
-        aria-labelledby="resend-verification-title"
-      >
-        <DialogTitle id="resend-verification-title">Resend verification email</DialogTitle>
-        <Box component="form" noValidate onSubmit={(event) => handleSubmit(resend)(event)}>
-          <DialogContent>
-            <TextField
-              id="resend-verification-email"
-              fullWidth
-              autoFocus
-              autoComplete="email"
-              type="email"
-              label="Email address"
-              error={!!errors.email}
-              helperText={errors.email?.message}
-              inputRef={inputRef}
-              slotProps={{ htmlInput: { readOnly: pending } }}
-              {...emailField}
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={closeDialog} disabled={pending}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" loading={pending} disabled={secondsLeft > 0}>
-              {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend'}
-            </Button>
-          </DialogActions>
-        </Box>
-      </Dialog>
-    </>
+        autoComplete="email"
+        type="email"
+        label="Email address"
+        error={!!errors.email}
+        helperText={errors.email?.message}
+        inputRef={inputRef}
+        slotProps={{ htmlInput: { readOnly: pending } }}
+        {...emailField}
+      />
+      {button}
+    </Stack>
   )
 }
 
