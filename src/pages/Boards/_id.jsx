@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
@@ -8,12 +8,15 @@ import AppBar from '~/components/AppBar/AppBar'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import ActiveCardDialog from '~/components/Modal/ActiveCard/ActiveCardDialog'
 import { clearAndHideCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
-import { updateBoardDetailsAPI, updateColumnDetailsAPI, moveCardToDifferentColumnAPI } from '~/apis'
+import { selectCurrentUser } from '~/redux/user/userSlice'
 import {
+  enterBoard,
   fetchBoardDetailsAPI,
-  updateCurrentActiveBoard,
+  leaveBoard,
+  persistBoardOrder,
   selectCurrentActiveBoard,
   selectFailedBoardId,
+  selectSavingOrder,
 } from '~/redux/activeBoard/activeBoardSlice'
 import BoardBar from './BoardBar/BoardBar'
 import BoardContent from './BoardContent/BoardContent'
@@ -23,60 +26,27 @@ function BoardDetails({ boardId }) {
   // Không dùng State của component nữa mà dùng state của Redux
   const board = useSelector(selectCurrentActiveBoard)
   const failedBoardId = useSelector(selectFailedBoardId)
-  const pendingMoveRef = useRef(null)
-  const [savingOrder, setSavingOrder] = useState(false)
+  const savingOrder = useSelector((state) => selectSavingOrder(state, boardId))
 
   useEffect(() => {
-    const request = dispatch(fetchBoardDetailsAPI(boardId))
+    const request = dispatch(enterBoard(boardId))
     return () => {
-      request.abort()
-      pendingMoveRef.current?.recovery?.abort()
-      pendingMoveRef.current = null
+      request?.abort()
+      dispatch(leaveBoard(boardId))
       dispatch(clearAndHideCurrentActiveCard())
     }
   }, [dispatch, boardId])
 
   // Giữ một lần lưu thứ tự tại một thời điểm. Nếu thất bại, đọc lại trạng thái đã lưu.
-  const persistOrder = async (updatedBoard, save) => {
-    if (pendingMoveRef.current) return
-    const move = {}
-    pendingMoveRef.current = move
-    setSavingOrder(true)
-    dispatch(updateCurrentActiveBoard(updatedBoard))
-    try {
-      await save()
-    } catch {
-      if (pendingMoveRef.current === move) {
-        move.recovery = dispatch(fetchBoardDetailsAPI(boardId))
-        await move.recovery
-      }
-    } finally {
-      if (pendingMoveRef.current === move) {
-        pendingMoveRef.current = null
-        setSavingOrder(false)
-      }
-    }
-  }
+  const persistOrder = (order) => dispatch(persistBoardOrder(boardId, order))
 
-  const moveColumns = (columns) => {
-    const columnOrderIds = columns.map(({ _id }) => _id)
-    return persistOrder({ ...board, columns, columnOrderIds }, () =>
-      updateBoardDetailsAPI(boardId, { columnOrderIds }),
-    )
-  }
+  const moveColumns = (columns) => persistOrder({ columnOrderIds: columns.map(({ _id }) => _id) })
 
   const realCardIds = (cards) =>
     cards.filter((card) => !card.FE_PlaceholderCard).map(({ _id }) => _id)
 
-  const moveCardInTheSameColumn = (cards, columnId) => {
-    const cardOrderIds = realCardIds(cards)
-    const columns = board.columns.map((column) =>
-      column._id === columnId ? { ...column, cards, cardOrderIds } : column,
-    )
-    return persistOrder({ ...board, columns }, () =>
-      updateColumnDetailsAPI(columnId, { cardOrderIds }),
-    )
-  }
+  const moveCardInTheSameColumn = (cards, columnId) =>
+    persistOrder({ columnId, cardOrderIds: realCardIds(cards) })
 
   const moveCardToDifferentColumn = (currentCardId, prevColumnId, nextColumnId, columns) => {
     const previous = columns.find(({ _id }) => _id === prevColumnId)
@@ -84,15 +54,13 @@ function BoardDetails({ boardId }) {
     if (!previous || !next) return
 
     // Placeholder IDs are only used by the client to drop cards into an empty column.
-    return persistOrder({ ...board, columns }, () =>
-      moveCardToDifferentColumnAPI({
-        currentCardId,
-        prevColumnId,
-        prevCardOrderIds: realCardIds(previous.cards),
-        nextColumnId,
-        nextCardOrderIds: realCardIds(next.cards),
-      }),
-    )
+    return persistOrder({
+      currentCardId,
+      prevColumnId,
+      prevCardOrderIds: realCardIds(previous.cards),
+      nextColumnId,
+      nextCardOrderIds: realCardIds(next.cards),
+    })
   }
 
   if (failedBoardId === boardId) {
@@ -128,6 +96,7 @@ function BoardDetails({ boardId }) {
 }
 
 export default function Board() {
-  const { boardId } = useParams()
-  return <BoardDetails key={boardId} boardId={boardId} />
+  const boardId = useParams().boardId?.toLowerCase()
+  const userId = useSelector((state) => selectCurrentUser(state)?._id)
+  return <BoardDetails key={`${userId}:${boardId}`} boardId={boardId} />
 }

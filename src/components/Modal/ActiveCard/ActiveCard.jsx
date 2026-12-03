@@ -37,7 +37,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import {
   clearAndHideCurrentActiveCard,
   selectCurrentActiveCard,
-  updateCurrentActiveCard,
 } from '~/redux/activeCard/activeCardSlice'
 import { removeCardFromBoard, updateCardInBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { deleteCardAPI, updateCardDetailsAPI } from '~/apis'
@@ -79,26 +78,25 @@ function ActiveCard() {
   if (!activeCard || !currentUser) return null
 
   // Function dùng chung cho các trường hợp update card title, description, cover, comment, ...
-  const callAPIUpdateCard = async (updateData) => {
+  const callAPIUpdateCard = async (updateData, field) => {
     const updatedCard = await updateCardDetailsAPI(activeCard._id, updateData)
 
     // Keep the open modal and its card on the board in sync with the server response.
-    // B1: Cập nhật lại cái card đang active trong modal hiện tại
-    dispatch(updateCurrentActiveCard(updatedCard))
-    // B2: Cập nhật lại cái bảng ghi card trong cái activeBoard (nested data)
-    dispatch(updateCardInBoard(updatedCard))
+    // The modal reads the same card record from activeBoard.
+    const { _id, boardId } = updatedCard
+    dispatch(updateCardInBoard({ _id, boardId, [field]: updatedCard[field] }))
 
     return updatedCard
   }
 
-  const onUpdateCardTitle = (title) => callAPIUpdateCard({ title })
+  const onUpdateCardTitle = (title) => callAPIUpdateCard({ title }, 'title')
 
-  const onUpdateCardDescription = (description) => callAPIUpdateCard({ description })
+  const onUpdateCardDescription = (description) => callAPIUpdateCard({ description }, 'description')
 
-  const onAddCardComment = (commentToAdd) => callAPIUpdateCard({ commentToAdd })
+  const onAddCardComment = (commentToAdd) => callAPIUpdateCard({ commentToAdd }, 'comments')
 
   const onUpdateCardMembers = (incomingMemberInfo) =>
-    callAPIUpdateCard({ incomingMemberInfo }).catch(() => {})
+    callAPIUpdateCard({ incomingMemberInfo }, 'memberIds').catch(() => {})
 
   const onDeleteCard = async () => {
     if (deletingRef.current) return
@@ -110,8 +108,9 @@ function ActiveCard() {
       })
       if (!confirmed) return
       const { deleteResult } = await deleteCardAPI(activeCard._id)
-      dispatch(removeCardFromBoard({ columnId: activeCard.columnId, cardId: activeCard._id }))
-      dispatch(clearAndHideCurrentActiveCard())
+      const { boardId, _id } = activeCard
+      dispatch(removeCardFromBoard({ boardId, cardId: _id }))
+      dispatch(clearAndHideCurrentActiveCard({ boardId, _id }))
       toast.success(deleteResult)
     } catch {
       // Axios already displays the error. Keep the card open so the user can retry.
@@ -134,7 +133,7 @@ function ActiveCard() {
     reqData.append('cardCover', file)
 
     toast
-      .promise(callAPIUpdateCard(reqData), {
+      .promise(callAPIUpdateCard(reqData, 'cover'), {
         pending: 'Uploading cover...',
         success: 'Card cover updated.',
       })

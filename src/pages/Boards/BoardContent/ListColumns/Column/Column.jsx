@@ -79,7 +79,7 @@ function Column({ column, overlay = false }) {
       })
       if (!confirmed) return
       const { deleteResult } = await deleteColumnDetailsAPI(column._id)
-      dispatch(removeColumnFromBoard(column._id))
+      dispatch(removeColumnFromBoard({ boardId: column.boardId, columnId: column._id }))
       toast.success(deleteResult)
     } catch {
       // Keep the column visible if deletion fails.
@@ -90,7 +90,7 @@ function Column({ column, overlay = false }) {
 
   const onUpdateColumnTitle = async (title) => {
     await updateColumnDetailsAPI(column._id, { title })
-    dispatch(updateColumnTitle({ columnId: column._id, title }))
+    dispatch(updateColumnTitle({ boardId: column.boardId, columnId: column._id, title }))
   }
 
   const {
