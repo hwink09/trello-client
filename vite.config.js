@@ -20,6 +20,7 @@ export default defineConfig(({ mode, isPreview }) => {
       alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     test: {
+      include: ['tests/**/*.test.js'],
       env: { VITE_API_URL: 'http://localhost:8017' },
       coverage: { include: ['src/**/*.{js,jsx}'] },
     },

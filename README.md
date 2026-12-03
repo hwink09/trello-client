@@ -60,7 +60,7 @@ Vite writes the production files to `dist/`. Preview serves that build locally u
 | `npm run format`        | Format supported files with Prettier   |
 | `npm run format:check`  | Check formatting without writing files |
 
-The current Vitest suites run in Node using an Axios adapter double and a loopback API URL. V8 coverage is written to `coverage/`.
+Vitest discovers `*.test.js` only under `tests/`. Standalone password validation lives in `tests/unit/`. Login recovery and card-save tests live in `tests/integration/` and run in Node with an Axios adapter double and loopback API URL. Tests import app modules with the `~/` alias. V8 coverage is written to `coverage/`.
 
 ## License
 

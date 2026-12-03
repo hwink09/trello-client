@@ -25,7 +25,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.config.js'],
+    files: ['*.config.js', 'tests/**/*.test.js'],
     languageOptions: { globals: globals.nodeBuiltin },
   },
 )
