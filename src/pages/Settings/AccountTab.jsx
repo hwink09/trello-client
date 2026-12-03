@@ -10,7 +10,12 @@ import MailIcon from '@mui/icons-material/Mail'
 import AccountBoxIcon from '@mui/icons-material/AccountBox'
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd'
 
-import { FIELD_REQUIRED_MESSAGE, singleFileValidator } from '~/utils/validators'
+import {
+  FIELD_REQUIRED_MESSAGE,
+  IMAGE_FILE_ACCEPT,
+  IMAGE_UPLOAD_HINT,
+  singleFileValidator,
+} from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { useSelector, useDispatch } from 'react-redux'
 import { selectCurrentUser, updateUserAPI } from '~/redux/user/userSlice'
@@ -54,6 +59,7 @@ function AccountTab() {
   const uploadAvatar = (event) => {
     const input = event.currentTarget
     const file = input.files[0]
+    input.value = ''
     if (!file) return
     const error = singleFileValidator(file)
     if (error) {
@@ -65,9 +71,8 @@ function AccountTab() {
     data.append('avatar', file)
     toast.promise(dispatch(updateUserAPI(data)), { pending: 'Updating...' }).then((result) => {
       if (updateUserAPI.fulfilled.match(result)) {
-        toast.success('Update general information successfully!')
+        toast.success('Avatar updated.')
       }
-      input.value = ''
     })
   }
 
@@ -100,7 +105,7 @@ function AccountTab() {
               alt={currentUser?.displayName}
               src={currentUser?.avatar}
             />
-            <Tooltip title="Upload a new image to update your avatar immediately.">
+            <Tooltip title={`Upload an avatar. ${IMAGE_UPLOAD_HINT}.`}>
               <Button
                 component="label"
                 sx={{ '&:focus-within': { outline: '2px solid', outlineOffset: 2 } }}
@@ -109,7 +114,11 @@ function AccountTab() {
                 startIcon={<CloudUploadIcon />}
               >
                 Upload
-                <VisuallyHiddenInput type="file" onChange={uploadAvatar} />
+                <VisuallyHiddenInput
+                  type="file"
+                  accept={IMAGE_FILE_ACCEPT}
+                  onChange={uploadAvatar}
+                />
               </Button>
             </Tooltip>
           </Box>

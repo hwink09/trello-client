@@ -27,7 +27,7 @@ import DvrOutlinedIcon from '@mui/icons-material/DvrOutlined'
 
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 import VisuallyHiddenInput from '~/components/Form/VisuallyHiddenInput'
-import { singleFileValidator } from '~/utils/validators'
+import { IMAGE_FILE_ACCEPT, IMAGE_UPLOAD_HINT, singleFileValidator } from '~/utils/validators'
 import { toast } from 'react-toastify'
 import CardUserGroup from './CardUserGroup'
 import CardDescriptionMdEditor from './CardDescriptionMdEditor'
@@ -123,6 +123,7 @@ function ActiveCard() {
   const onUploadCardCover = (event) => {
     const input = event.currentTarget
     const file = input.files[0]
+    input.value = ''
     if (!file) return
     const error = singleFileValidator(file)
     if (error) {
@@ -133,12 +134,10 @@ function ActiveCard() {
     reqData.append('cardCover', file)
 
     toast
-      .promise(
-        callAPIUpdateCard(reqData).finally(() => {
-          input.value = ''
-        }),
-        { pending: 'Updating...' },
-      )
+      .promise(callAPIUpdateCard(reqData), {
+        pending: 'Uploading cover...',
+        success: 'Card cover updated.',
+      })
       .catch(() => {})
   }
 
@@ -254,7 +253,12 @@ function ActiveCard() {
             <SidebarItem className="active" component="label">
               <ImageOutlinedIcon fontSize="small" />
               Cover
-              <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
+              <VisuallyHiddenInput
+                type="file"
+                accept={IMAGE_FILE_ACCEPT}
+                title={IMAGE_UPLOAD_HINT}
+                onChange={onUploadCardCover}
+              />
             </SidebarItem>
 
             <SidebarItem aria-disabled="true">

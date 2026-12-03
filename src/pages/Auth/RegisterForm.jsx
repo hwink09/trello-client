@@ -22,6 +22,7 @@ import {
   EMAIL_RULE_MESSAGE,
 } from '~/utils/validators'
 import { registerUserAPI } from '~/apis'
+import { authRateLimitMessage } from '~/utils/retryAfter'
 import { toast } from 'react-toastify'
 
 function RegisterForm() {
@@ -50,6 +51,8 @@ function RegisterForm() {
         setRegistration({ email, deliveryFailed: true })
       } else if (status === 409) {
         toast.error('Unable to register with this email. If you already have an account, log in.')
+      } else if (status === 429) {
+        toast.error(authRateLimitMessage(error.response.headers?.['retry-after']))
       } else {
         toast.error(data?.message || 'Unable to register. Please try again.')
       }

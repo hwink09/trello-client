@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { toast } from 'react-toastify'
 import authorizeAxiosInstance, { beginSessionChange } from '~/utils/authorizeAxios'
+import { authRateLimitMessage } from '~/utils/retryAfter'
 
 export const restoreSessionAPI = createAsyncThunk(
   'user/restoreSessionAPI',
@@ -21,6 +22,7 @@ export const loginUserAPI = createAsyncThunk(
     try {
       const res = await authorizeAxiosInstance.post('/v1/users/login', data, {
         skipSessionHandling: true,
+        silent: true,
       })
       return res.data
     } catch (error) {
@@ -29,8 +31,14 @@ export const loginUserAPI = createAsyncThunk(
         response?.code === 'ACCOUNT_VERIFICATION_REQUIRED' ||
         (!response?.code && response?.message === 'Account is not active!')
       if (status === 406 && requiresVerification) {
+        toast.error('Verify your email before logging in.')
         return rejectWithValue({ requiresVerification: true })
       }
+      toast.error(
+        status === 429
+          ? authRateLimitMessage(error.response.headers?.['retry-after'])
+          : response?.message || 'Unable to log in. Please try again.',
+      )
       throw error
     }
   },

@@ -14,17 +14,20 @@ export const validateNewPassword = (value) => {
   return new TextEncoder().encode(value).length <= 72 || 'Password must be 72 UTF-8 bytes or fewer.'
 }
 
-const LIMIT_COMMON_FILE_SIZE = 10485760 // byte = 10 MB
+const LIMIT_COMMON_FILE_SIZE = 10 * 1024 * 1024 // 10 MiB
 const ALLOW_COMMON_FILE_TYPES = ['image/jpg', 'image/jpeg', 'image/png']
+export const IMAGE_FILE_ACCEPT = ALLOW_COMMON_FILE_TYPES.join(',')
+export const IMAGE_UPLOAD_HINT = 'JPEG or PNG, up to 10 MiB'
+
 export const singleFileValidator = (file) => {
-  if (!file || !file.name || !file.size || !file.type) {
-    return 'File cannot be blank.'
+  if (!file || !file.name || !file.size) {
+    return 'Choose a non-empty image.'
   }
   if (file.size > LIMIT_COMMON_FILE_SIZE) {
-    return 'Maximum file size exceeded. (10MB)'
+    return 'Image exceeds the 10 MiB limit.'
   }
   if (!ALLOW_COMMON_FILE_TYPES.includes(file.type)) {
-    return 'File type is invalid. Only accept jpg, jpeg and png'
+    return 'Choose a JPEG or PNG image.'
   }
   return null
 }

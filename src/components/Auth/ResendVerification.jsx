@@ -5,17 +5,10 @@ import TextField from '@mui/material/TextField'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { resendVerificationEmailAPI } from '~/apis'
+import { retryAfterSeconds } from '~/utils/retryAfter'
 import { EMAIL_RULE, EMAIL_RULE_MESSAGE, FIELD_REQUIRED_MESSAGE } from '~/utils/validators'
 
 const COOLDOWN_SECONDS = 60
-
-function retryDelay(header, now) {
-  if (header && /^\d+$/.test(header.trim())) {
-    return Number(header) * 1000
-  }
-  const date = Date.parse(header)
-  return Number.isFinite(date) ? Math.max(0, date - now) : COOLDOWN_SECONDS * 1000
-}
 
 function ResendVerification({ email, initialCooldown = false, hidden = false }) {
   const [pending, setPending] = useState(false)
@@ -68,9 +61,9 @@ function ResendVerification({ email, initialCooldown = false, hidden = false }) 
     setPending(true)
     const startCooldown = (retryAfter) => {
       const startedAt = Date.now()
-      const delay = retryDelay(retryAfter, startedAt)
-      setRetryAt(startedAt + delay)
-      setSecondsLeft(Math.ceil(delay / 1000))
+      const seconds = retryAfterSeconds(retryAfter, startedAt) ?? COOLDOWN_SECONDS
+      setRetryAt(startedAt + seconds * 1000)
+      setSecondsLeft(seconds)
     }
 
     try {

@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { createSearchParams, Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import AuthLayout from '~/components/Auth/AuthLayout'
 import ResendVerification from '~/components/Auth/ResendVerification'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import { verifyUserAPI } from '~/apis'
+import { readVerificationLink } from '~/utils/verificationLink'
 
-function VerificationRecovery({ email, message, canResend = false }) {
+function VerificationRecovery({ email, message, onRetry }) {
   return (
     <AuthLayout>
       <Card sx={{ width: '100%', maxWidth: 380, mt: { xs: '3em', sm: '6em' }, p: 2 }}>
@@ -21,7 +22,8 @@ function VerificationRecovery({ email, message, canResend = false }) {
           </Typography>
           <Alert severity="error">{message}</Alert>
           <Stack sx={{ alignItems: 'center' }}>
-            {canResend && <ResendVerification email={email} />}
+            {onRetry && <Button onClick={onRetry}>Try verification again</Button>}
+            <ResendVerification email={email} />
             <Button component={Link} to="/login" replace>
               Back to login
             </Button>
@@ -34,6 +36,7 @@ function VerificationRecovery({ email, message, canResend = false }) {
 
 function VerifyAccount({ email, token }) {
   const [status, setStatus] = useState('pending')
+  const [attempt, setAttempt] = useState(0)
   const requestRef = useRef(null)
 
   useEffect(() => {
@@ -48,17 +51,8 @@ function VerifyAccount({ email, token }) {
       },
       (error) => {
         if (active) {
-          const { status: statusCode, data } = error.response ?? {}
-          if (
-            statusCode === 422 ||
-            (statusCode === 406 && data?.message === 'Verification token is invalid or expired!')
-          ) {
-            setStatus('invalid')
-          } else if (statusCode === 404 || statusCode === 406) {
-            setStatus('unusable')
-          } else {
-            setStatus('failed')
-          }
+          const { status: statusCode } = error.response ?? {}
+          setStatus([404, 406, 422].includes(statusCode) ? 'unusable' : 'failed')
         }
       },
     )
@@ -66,34 +60,57 @@ function VerifyAccount({ email, token }) {
       // A response for a previous verification link must not redirect the current page.
       active = false
     }
-  }, [email, token])
+  }, [attempt, email, token])
+
+  const retry = () => {
+    requestRef.current = null
+    setStatus('pending')
+    setAttempt((previous) => previous + 1)
+  }
 
   if (status === 'pending') {
     return <PageLoadingSpinner caption="Verifying your account..." />
   }
   if (status === 'verified') {
-    return <Navigate to={`/login?${createSearchParams({ verifiedEmail: email })}`} replace />
+    return <Navigate to="/login" replace />
   }
 
   const message =
     status === 'failed'
-      ? 'Unable to verify your account right now. Try opening the link again.'
+      ? 'Unable to verify your account right now. Try again or request a new link.'
       : 'This verification link can no longer be used. If you already verified your account, log in.'
-  return <VerificationRecovery email={email} message={message} canResend={status === 'invalid'} />
+  return (
+    <VerificationRecovery
+      email={email}
+      message={message}
+      onRetry={status === 'failed' ? retry : undefined}
+    />
+  )
 }
 
 function AccountVerification() {
-  const [searchParams] = useSearchParams()
-  const email = searchParams.get('email')?.trim()
-  const token = searchParams.get('token')?.trim()
+  const { key, search } = useLocation()
+  const [, setSearchParams] = useSearchParams()
+  const [captured, setCaptured] = useState(null)
+  if (captured?.key !== key) {
+    const link = readVerificationLink(search)
+    if (link) setCaptured({ ...link, key })
+  }
 
+  useLayoutEffect(() => {
+    // Keep credentials in memory for retries and replace the token-bearing history entry.
+    if (captured?.key === key) {
+      setSearchParams(captured.remainingParams, { replace: true })
+    }
+  }, [captured, key, setSearchParams])
+
+  const { email, token } = captured ?? {}
   return email && token ? (
-    <VerifyAccount key={JSON.stringify([email, token])} email={email} token={token} />
+    <VerifyAccount key={captured.key} email={email} token={token} />
   ) : (
     <VerificationRecovery
       email={email}
       message="This verification link is incomplete. Request a new verification email below."
-      canResend
     />
   )
 }
