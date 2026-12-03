@@ -2,4 +2,7 @@ node_modules/
 dist/
 dist-ssr/
 .vercel/
+coverage/
+.vitest-attachments/
+.serena/
 package-lock.json

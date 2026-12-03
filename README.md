@@ -47,15 +47,20 @@ Vite writes the production files to `dist/`. Preview serves that build locally u
 
 ## Commands
 
-| Command                | Purpose                                |
-| ---------------------- | -------------------------------------- |
-| `npm run dev`          | Start Vite with hot updates            |
-| `npm run build`        | Build production assets in `dist/`     |
-| `npm run preview`      | Serve the local production build       |
-| `npm run lint`         | Run ESLint with zero warnings allowed  |
-| `npm run lint:fix`     | Apply available ESLint fixes           |
-| `npm run format`       | Format supported files with Prettier   |
-| `npm run format:check` | Check formatting without writing files |
+| Command                 | Purpose                                |
+| ----------------------- | -------------------------------------- |
+| `npm run dev`           | Start Vite with hot updates            |
+| `npm run build`         | Build production assets in `dist/`     |
+| `npm run preview`       | Serve the local production build       |
+| `npm test`              | Run Vitest once                        |
+| `npm run test:watch`    | Watch tests with Vitest                |
+| `npm run test:coverage` | Generate Vitest V8 coverage            |
+| `npm run lint`          | Run ESLint with zero warnings allowed  |
+| `npm run lint:fix`      | Apply available ESLint fixes           |
+| `npm run format`        | Format supported files with Prettier   |
+| `npm run format:check`  | Check formatting without writing files |
+
+The current Vitest suites run in Node using an Axios adapter double and a loopback API URL. V8 coverage is written to `coverage/`.
 
 ## License
 

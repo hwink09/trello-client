@@ -7,6 +7,7 @@
 - Use Redux Toolkit slices, selectors, and async thunks for shared state. Keep component-specific state local and preserve the existing persistence configuration.
 - Use the shared `VITE_API_URL` for Axios and Socket.IO. Keep cookie and refresh handling in the existing authorized Axios client. Keep backend secrets out of client variables and commits.
 - Use the existing loading indicators for pending requests and surface actionable errors through the established field or toast patterns. Avoid duplicate error notifications and keep frontend logging minimal.
-- Validate changes with `npm install --strict-peer-deps`, `npm ls`, `npm audit`, `npm run lint`, `npm run format:check`, and `npm run build`. Smoke-test affected workflows with `npm run dev` and `npm run preview`.
+- Use Vitest for all unit and integration tests. Name suites `*.test.js` and use React Testing Library with jsdom when a test needs the DOM.
+- Validate changes with `npm test`, `npm run lint`, `npm run format:check`, and `npm run build` as applicable. Use `npm install --strict-peer-deps`, `npm ls`, and `npm audit` when reviewing dependency changes. Smoke-test affected workflows with `npm run dev` and `npm run preview`.
 - Prefer small changes using existing modules. Add folders and dependencies only when needed.
 - Automatically commit completed phases with Conventional Commits after validation. Stage only phase changes. Never commit secrets or unrelated user changes. Never push or deploy without explicit authorization.

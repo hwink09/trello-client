@@ -1,37 +1,18 @@
-import assert from 'node:assert/strict'
-import { env } from 'node:process'
-import { after, before, test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
-import { createServer } from 'vite'
+import { afterEach, expect, test, vi } from 'vitest'
+import { updateCardDetailsAPI } from '~/apis'
+import axios, { beginSessionChange } from '~/utils/authorizeAxios'
 
-let vite
-let updateCardDetailsAPI
-let axios
-let beginSessionChange
-
-before(async () => {
-  env.VITE_API_URL = 'http://localhost:8017'
-  vite = await createServer({
-    configLoader: 'native',
-    optimizeDeps: { noDiscovery: true, include: [] },
-    server: { middlewareMode: true, ws: false },
-  })
-  const apis = await vite.ssrLoadModule('/src/apis/index.js')
-  updateCardDetailsAPI = apis.updateCardDetailsAPI
-  const authorizedClient = await vite.ssrLoadModule('/src/utils/authorizeAxios.js')
-  axios = authorizedClient.default
-  beginSessionChange = authorizedClient.beginSessionChange
-})
-
-after(async () => {
-  await vite?.close()
+const defaultAdapter = axios.defaults.adapter
+afterEach(() => {
+  axios.defaults.adapter = defaultAdapter
 })
 
 function holdFirstResponse(respond = (response) => response) {
   const started = Promise.withResolvers()
   const release = Promise.withResolvers()
   const titles = []
-  axios.defaults.adapter = async (config) => {
+  axios.defaults.adapter = vi.fn(async (config) => {
     const { title } = JSON.parse(config.data)
     titles.push(title)
     const response = { data: { _id: 'card', title }, status: 200, config }
@@ -41,7 +22,7 @@ function holdFirstResponse(respond = (response) => response) {
       return respond(response)
     }
     return response
-  }
+  })
   return { started: started.promise, release: release.resolve, titles }
 }
 
@@ -59,31 +40,35 @@ test('the latest edit is applied after an earlier slow response', async () => {
   const requestsWhileWaiting = titles.slice()
   release()
   await Promise.all([first, second])
-  assert.deepEqual(displayed, ['Earlier', 'Latest'])
-  assert.deepEqual(requestsWhileWaiting, ['Earlier'])
+  expect(displayed).toEqual(['Earlier', 'Latest'])
+  expect(requestsWhileWaiting).toEqual(['Earlier'])
 })
 
 test('a failed edit lets the next edit to the card proceed', async () => {
   const { started, release } = holdFirstResponse(() => {
     throw new Error('Request failed')
   })
-  const first = assert.rejects(updateCardDetailsAPI('card', { title: 'Earlier' }), /Request failed/)
+  const first = expect(updateCardDetailsAPI('card', { title: 'Earlier' })).rejects.toThrow(
+    'Request failed',
+  )
   await started
   const second = updateCardDetailsAPI('card', { title: 'Latest' })
   release()
   await first
-  assert.equal((await second).title, 'Latest')
+  expect((await second).title).toBe('Latest')
 })
 
 test('an edit queued under a previous session is canceled before transmission', async () => {
   const { started, release, titles } = holdFirstResponse()
   const canceled = { code: 'ERR_CANCELED' }
-  const first = assert.rejects(updateCardDetailsAPI('card', { title: 'Earlier' }), canceled)
+  const first = expect(updateCardDetailsAPI('card', { title: 'Earlier' })).rejects.toMatchObject(
+    canceled,
+  )
   await started
   const second = updateCardDetailsAPI('card', { title: 'Queued' }).catch((error) => error.code)
   await beginSessionChange()
   release()
   await first
-  assert.equal(await second, canceled.code)
-  assert.deepEqual(titles, ['Earlier'])
+  expect(await second).toBe(canceled.code)
+  expect(titles).toEqual(['Earlier'])
 })

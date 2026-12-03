@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Vitest artifacts
+/coverage/
+/.vitest-attachments/
+
 # Local Vite environment files
 .env
 .env.*
