@@ -17,9 +17,8 @@ import ResendVerification from '~/components/Auth/ResendVerification'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import {
   EMAIL_RULE,
-  PASSWORD_RULE,
   FIELD_REQUIRED_MESSAGE,
-  PASSWORD_RULE_MESSAGE,
+  validateNewPassword,
   EMAIL_RULE_MESSAGE,
 } from '~/utils/validators'
 import { registerUserAPI } from '~/apis'
@@ -143,10 +142,7 @@ function RegisterForm() {
                   error={!!errors['password']}
                   {...register('password', {
                     required: FIELD_REQUIRED_MESSAGE,
-                    pattern: {
-                      value: PASSWORD_RULE,
-                      message: PASSWORD_RULE_MESSAGE,
-                    },
+                    validate: validateNewPassword,
                   })}
                 />
                 <FieldErrorAlert errors={errors} fieldName={'password'} />

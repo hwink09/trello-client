@@ -7,6 +7,13 @@ export const PASSWORD_RULE = /^(?=.*[a-zA-Z])(?=.*\d)[A-Za-z\d\W]{8,256}$/
 export const PASSWORD_RULE_MESSAGE =
   'Password must include at least 1 letter, a number, and at least 8 characters.'
 
+// Existing passwords must remain usable for login and password changes.
+export const validateNewPassword = (value) => {
+  if (!PASSWORD_RULE.test(value)) return PASSWORD_RULE_MESSAGE
+  if (/[\uD800-\uDFFF]/u.test(value)) return 'Password contains invalid Unicode.'
+  return new TextEncoder().encode(value).length <= 72 || 'Password must be 72 UTF-8 bytes or fewer.'
+}
+
 const LIMIT_COMMON_FILE_SIZE = 10485760 // byte = 10 MB
 const ALLOW_COMMON_FILE_TYPES = ['image/jpg', 'image/jpeg', 'image/png']
 export const singleFileValidator = (file) => {

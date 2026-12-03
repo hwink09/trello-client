@@ -10,7 +10,12 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import { useDispatch } from 'react-redux'
 import { logoutUserAPI, updateUserAPI } from '~/redux/user/userSlice'
 
-import { FIELD_REQUIRED_MESSAGE, PASSWORD_RULE, PASSWORD_RULE_MESSAGE } from '~/utils/validators'
+import {
+  FIELD_REQUIRED_MESSAGE,
+  PASSWORD_RULE,
+  PASSWORD_RULE_MESSAGE,
+  validateNewPassword,
+} from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { useForm } from 'react-hook-form'
 import { useConfirm } from 'material-ui-confirm'
@@ -135,10 +140,7 @@ function SecurityTab() {
                 }}
                 {...register('new_password', {
                   required: FIELD_REQUIRED_MESSAGE,
-                  pattern: {
-                    value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE,
-                  },
+                  validate: validateNewPassword,
                 })}
                 error={!!errors['new_password']}
               />

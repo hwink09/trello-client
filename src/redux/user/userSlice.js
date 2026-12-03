@@ -25,7 +25,10 @@ export const loginUserAPI = createAsyncThunk(
       return res.data
     } catch (error) {
       const { status, data: response } = error.response ?? {}
-      if (status === 406 && response?.message === 'Account is not active!') {
+      const requiresVerification =
+        response?.code === 'ACCOUNT_VERIFICATION_REQUIRED' ||
+        (!response?.code && response?.message === 'Account is not active!')
+      if (status === 406 && requiresVerification) {
         return rejectWithValue({ requiresVerification: true })
       }
       throw error
