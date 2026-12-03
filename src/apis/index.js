@@ -1,5 +1,5 @@
 import { toast } from 'react-toastify'
-import authorizeAxiosInstance from '~/utils/authorizeAxios'
+import authorizeAxiosInstance, { getSessionVersion } from '~/utils/authorizeAxios'
 
 /**
  * Tất cả function bên dưới sẽ chỉ request và lấy data luôn, mà không có try catch hay then catch gì để bắt lỗi
@@ -51,9 +51,26 @@ export const createNewCardAPI = async (newCardData) => {
   return res.data
 }
 
-export const updateCardDetailsAPI = async (cardId, updateData) => {
-  const res = await authorizeAxiosInstance.put(`/v1/cards/${cardId}`, updateData)
-  return res.data
+const pendingCardUpdates = new Map()
+
+export const updateCardDetailsAPI = (cardId, updateData) => {
+  const sessionVersion = getSessionVersion()
+  const key = `${sessionVersion}:${cardId}`
+  const previous = pendingCardUpdates.get(key)
+
+  const save = async () => {
+    const { data } = await authorizeAxiosInstance.put(`/v1/cards/${cardId}`, updateData, {
+      _sessionVersion: sessionVersion,
+    })
+    return data
+  }
+
+  // The server returns a full card snapshot, so edits to one card must settle in order.
+  const request = (previous ? previous.then(save, save) : save()).finally(() => {
+    if (pendingCardUpdates.get(key) === request) pendingCardUpdates.delete(key)
+  })
+  pendingCardUpdates.set(key, request)
+  return request
 }
 
 export const deleteCardAPI = async (cardId) => {

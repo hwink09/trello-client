@@ -11,6 +11,8 @@ export const setUnauthorizedHandler = (handler) => {
   onUnauthorized = handler
 }
 
+export const getSessionVersion = () => sessionVersion
+
 // Login and logout wait for an earlier refresh so its Set-Cookie cannot overwrite theirs.
 export const beginSessionChange = async () => {
   sessionVersion++
@@ -28,6 +30,9 @@ const authorizeAxiosInstance = axios.create({
 
 authorizeAxiosInstance.interceptors.request.use((config) => {
   config._sessionVersion ??= sessionVersion
+  if (isSessionBound(config) && config._sessionVersion !== sessionVersion) {
+    throw new axios.CanceledError()
+  }
   config._accessVersion = accessVersion
   return config
 })
