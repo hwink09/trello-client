@@ -18,12 +18,14 @@ import CardContent from '@mui/material/CardContent'
 import Pagination from '@mui/material/Pagination'
 import PaginationItem from '@mui/material/PaginationItem'
 import { Link, useLocation } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import randomColor from 'randomcolor'
 import SidebarCreateBoardModal from './create'
 
 import { styled } from '@mui/material/styles'
 import { fetchBoardsAPI } from '~/apis'
-import { DEFAULT_ITEMS_PER_PAGE, DEFAULT_PAGE } from '~/utils/constants'
+import { selectCurrentUser } from '~/redux/user/userSlice'
+import { boardPagination } from '~/utils/boardPagination'
 // Styles của mấy cái Sidebar item menu, anh gom lại ra đây cho gọn.
 const SidebarItem = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -45,22 +47,21 @@ function Boards() {
   const [result, setResult] = useState(null)
   const [reload, setReload] = useState(0)
   const { search } = useLocation()
-  const requestedPage = Number.parseInt(new URLSearchParams(search).get('page'), 10)
-  const page = requestedPage > 0 ? requestedPage : DEFAULT_PAGE
+  const userId = useSelector((state) => selectCurrentUser(state)?._id)
 
   useEffect(() => {
     const request = new AbortController()
     fetchBoardsAPI(search, { signal: request.signal })
       .then((data) => {
-        if (!request.signal.aborted) setResult({ data, search, reload })
+        if (!request.signal.aborted) setResult({ data, search, reload, userId })
       })
       .catch(() => {
-        if (!request.signal.aborted) setResult({ error: true, search, reload })
+        if (!request.signal.aborted) setResult({ error: true, search, reload, userId })
       })
     return () => request.abort()
-  }, [search, reload])
+  }, [search, reload, userId])
 
-  if (!result || result.search !== search || result.reload !== reload) {
+  if (!result || result.search !== search || result.reload !== reload || result.userId !== userId) {
     return <PageLoadingSpinner caption="Loading Boards..." />
   }
   if (result.error) {
@@ -75,6 +76,7 @@ function Boards() {
   }
 
   const { boards, totalBoards } = result.data
+  const { page, count, searchForPage } = boardPagination(search, totalBoards)
 
   return (
     <Container disableGutters maxWidth={false}>
@@ -180,14 +182,14 @@ function Boards() {
                   showFirstButton
                   showLastButton
                   // Giá trị prop count của component Pagination là để hiển thị tổng số lượng page, công thức là lấy Tổng số lượng bản ghi chia cho số lượng bản ghi muốn hiển thị trên 1 page (ví dụ thường để 12, 24, 26, 48...vv). sau cùng là làm tròn số lên bằng hàm Math.ceil
-                  count={Math.ceil(totalBoards / DEFAULT_ITEMS_PER_PAGE)}
+                  count={count}
                   // Giá trị của page hiện tại đang đứng
                   page={page}
                   // Render các page item và đồng thời cũng là những cái link để chúng ta click chuyển trang
                   renderItem={(item) => (
                     <PaginationItem
                       component={Link}
-                      to={`/boards${item.page === DEFAULT_PAGE ? '' : `?page=${item.page}`}`}
+                      to={`/boards${searchForPage(item.page)}`}
                       {...item}
                     />
                   )}
