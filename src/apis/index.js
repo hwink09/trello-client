@@ -106,6 +106,10 @@ export const verifyUserAPI = async (data) => {
 
 export const inviteUserToBoardAPI = async (data) => {
   const res = await authorizeAxiosInstance.post('/v1/invitations/board', data)
-  toast.success('User invited to board successfully!')
+  if (res.status === 200) {
+    toast.info('This user already has a pending invitation.')
+  } else {
+    toast.success('Invitation sent.')
+  }
   return res.data
 }

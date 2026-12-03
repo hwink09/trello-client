@@ -219,6 +219,9 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
                   </RadioGroup>
                 )}
               />
+              <Typography variant="body2" color="text.secondary">
+                Board access is restricted to owners and members for both board types.
+              </Typography>
             </Box>
           </form>
         </DialogContent>
@@ -238,3 +241,4 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
 }
 
 export default SidebarCreateBoardModal
+import Typography from '@mui/material/Typography'

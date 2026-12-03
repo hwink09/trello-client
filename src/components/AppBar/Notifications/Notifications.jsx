@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import moment from 'moment'
 import Badge from '@mui/material/Badge'
 import IconButton from '@mui/material/IconButton'
@@ -16,14 +16,15 @@ import DoneIcon from '@mui/icons-material/Done'
 import NotInterestedIcon from '@mui/icons-material/NotInterested'
 import { useDispatch, useSelector } from 'react-redux'
 import {
-  fetchInvitationsAPI,
-  selectCurrentNotifications,
+  markNotificationsRead,
+  selectNotificationsForUser,
   updateBoardInvitationAPI,
-  addNotification,
 } from '~/redux/notifications/notificationsSlice'
 import { socketIoInstance } from '~/socketClient'
-import { restoreSessionAPI, selectCurrentUser } from '~/redux/user/userSlice'
+import { selectCurrentUser } from '~/redux/user/userSlice'
+import { getSessionVersion } from '~/utils/authorizeAxios'
 import { useNavigate } from 'react-router-dom'
+import { subscribeToInvitations } from './subscribeToInvitations'
 
 const BOARD_INVITATION_STATUS = {
   PENDING: 'PENDING',
@@ -31,7 +32,7 @@ const BOARD_INVITATION_STATUS = {
   REJECTED: 'REJECTED',
 }
 
-function Notifications() {
+function NotificationMenu({ userId }) {
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
   const navigate = useNavigate()
@@ -39,74 +40,37 @@ function Notifications() {
   const handleClickNotificationIcon = (event) => {
     setAnchorEl(event.currentTarget)
     // Khi click vào icon thông báo thì sẽ reset trạng thái thông báo mới
-    setNewNotification(false)
+    dispatch(markNotificationsRead())
   }
   const handleClose = () => {
     setAnchorEl(null)
   }
 
-  const [newNotification, setNewNotification] = useState(false)
-
-  const userId = useSelector((state) => selectCurrentUser(state)?._id)
   // Lấy dữ liệu currentNotifications từ redux
-  const notifications = useSelector(selectCurrentNotifications)
-  const pendingInvitations = useSelector((state) => state.notifications.pendingInvitations)
-  // Fetch lại danh sách các lời mời invitation
+  const {
+    currentNotifications: notifications,
+    pendingInvitations,
+    status,
+    hasUnread,
+  } = useSelector((state) => selectNotificationsForUser(state, userId))
   const dispatch = useDispatch()
+  const subscriptionRef = useRef(null)
 
   useEffect(() => {
-    if (!userId) return
-    let active = true
-    let authRetryUsed = false
-    let request
-    const fetchInvitations = () => {
-      request?.abort()
-      request = dispatch(fetchInvitationsAPI(userId))
-    }
-    const recoverSocket = async () => {
-      if (authRetryUsed) return
-      authRetryUsed = true
-      const result = await dispatch(restoreSessionAPI())
-      if (active && result.payload?._id === userId) socketIoInstance.connect()
-    }
-    // Load promptly if the socket is slow or offline. A successful initial connection cancels the fallback.
-    const initialFetch = setTimeout(fetchInvitations, 1000)
-    const onConnect = () => {
-      clearTimeout(initialFetch)
-      authRetryUsed = false
-      // Fetch invitations saved while the socket was disconnected.
-      fetchInvitations()
-    }
-    const onDisconnect = (reason) => {
-      if (reason === 'io server disconnect') recoverSocket()
-    }
-    const onConnectError = (error) => {
-      if (error.data?.code === 'SESSION_REQUIRED') recoverSocket()
-    }
-    const onReceiveInvitation = (invitation) => {
-      dispatch(addNotification(invitation))
-      setNewNotification(true)
-    }
-
-    socketIoInstance.on('connect', onConnect)
-    socketIoInstance.on('disconnect', onDisconnect)
-    socketIoInstance.on('connect_error', onConnectError)
-    socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
-    socketIoInstance.connect()
+    const subscription = subscribeToInvitations({ userId, dispatch, socket: socketIoInstance })
+    subscriptionRef.current = subscription
     return () => {
-      active = false
-      clearTimeout(initialFetch)
-      request?.abort()
-      socketIoInstance.off('connect', onConnect)
-      socketIoInstance.off('disconnect', onDisconnect)
-      socketIoInstance.off('connect_error', onConnectError)
-      socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveInvitation)
-      socketIoInstance.disconnect()
+      subscriptionRef.current = null
+      subscription.stop()
     }
   }, [dispatch, userId])
 
   const updateBoardInvitation = async (status, invitationId) => {
-    const result = await dispatch(updateBoardInvitationAPI({ status, invitationId }))
+    const subscription = subscriptionRef.current
+    const sessionVersion = getSessionVersion()
+    const result = await dispatch(updateBoardInvitationAPI({ status, invitationId, userId }))
+    if (subscription !== subscriptionRef.current || sessionVersion !== getSessionVersion()) return
+    if (result.payload === 'refresh') subscription?.refresh()
     const invitation = result.payload?.boardInvitation
     if (invitation?.status === BOARD_INVITATION_STATUS.ACCEPTED) {
       navigate(`/boards/${invitation.boardId}`)
@@ -125,8 +89,8 @@ function Notifications() {
           aria-expanded={open}
           onClick={handleClickNotificationIcon}
         >
-          <Badge color="warning" variant="dot" invisible={!newNotification}>
-            <NotificationsNoneIcon sx={{ color: newNotification ? 'yellow' : 'white' }} />
+          <Badge color="warning" variant="dot" invisible={!hasUnread}>
+            <NotificationsNoneIcon sx={{ color: hasUnread ? 'yellow' : 'white' }} />
           </Badge>
         </IconButton>
       </Tooltip>
@@ -139,8 +103,20 @@ function Notifications() {
         onClose={handleClose}
         slotProps={{ list: { 'aria-labelledby': 'basic-button-open-notification' } }}
       >
-        {notifications.length === 0 && (
-          <MenuItem sx={{ minWidth: 200 }}>You do not have any new notifications.</MenuItem>
+        {(status === 'idle' || status === 'loading') && (
+          <MenuItem disabled role="status" sx={{ minWidth: 200 }}>
+            {notifications.length ? 'Refreshing notifications…' : 'Loading notifications…'}
+          </MenuItem>
+        )}
+        {status === 'error' && (
+          <MenuItem onClick={() => subscriptionRef.current?.refresh()}>
+            Could not load notifications. Retry
+          </MenuItem>
+        )}
+        {status === 'ready' && notifications.length === 0 && (
+          <MenuItem disabled sx={{ minWidth: 200 }}>
+            You do not have any notifications.
+          </MenuItem>
         )}
         {(open ? notifications : []).map((notification, index) => (
           <Box key={notification._id}>
@@ -232,6 +208,11 @@ function Notifications() {
       </Menu>
     </Box>
   )
+}
+
+function Notifications() {
+  const userId = useSelector((state) => selectCurrentUser(state)?._id)
+  return userId ? <NotificationMenu key={userId} userId={userId} /> : null
 }
 
 export default Notifications

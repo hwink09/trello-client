@@ -62,6 +62,12 @@ Vite writes the production files to `dist/`. Preview serves that build locally u
 
 Vitest discovers `*.test.js` only under `tests/`. Standalone password validation lives in `tests/unit/`. Login recovery and card-save tests live in `tests/integration/` and run in Node with an Axios adapter double and loopback API URL. Tests import app modules with the `~/` alias. V8 coverage is written to `coverage/`.
 
+## Verification and invitations
+
+- Verification links use `/account/verification?token=…&email=…`. The page replaces the query after capturing it in memory. A temporary request failure can be retried on the page. After a reload of the cleaned URL, reopen the email link or request a replacement. The app sets a no-referrer policy.
+- Resend uses generic acknowledgement text. A `429` uses the API's exposed `Retry-After` header when available, with a local cooldown fallback for older APIs. Avatar and card cover pickers accept JPEG and PNG up to 10 MiB. The API validates the file contents.
+- Invitation creation shows separate feedback for a new `201` and an existing pending `200`. The recipient's notification list loads with `GET /v1/invitations` even when the socket is offline. It merges new `BE_USER_INVITED_TO_BOARD` events by invitation ID and refreshes on socket connection or manual retry. Boards are accessible to owners and members for both stored board types.
+
 ## License
 
 ```

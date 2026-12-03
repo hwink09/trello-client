@@ -65,6 +65,7 @@ function InviteBoardUser({ boardId }) {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         <form
+          noValidate
           onSubmit={handleSubmit(submitInviteUserToBoard)}
           style={{ width: 'min(320px, calc(100vw - 32px))' }}
         >
@@ -81,11 +82,12 @@ function InviteBoardUser({ boardId }) {
                 autoFocus
                 fullWidth
                 label="Enter email to invite..."
-                type="text"
+                type="email"
                 variant="outlined"
                 {...register('inviteeEmail', {
                   required: FIELD_REQUIRED_MESSAGE,
                   pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE },
+                  setValueAs: (value) => value.trim(),
                 })}
                 error={!!errors['inviteeEmail']}
               />

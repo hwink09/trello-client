@@ -12,7 +12,6 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
-import { capitalizeFirstLetter } from '~/utils/formatters'
 import BoardUserGroup from './BoardUserGroup'
 import InviteBoardUser from './InviteBoardUser'
 
@@ -63,7 +62,7 @@ function BoardBar({ board }) {
         <Chip
           sx={{ ...MENU_STYLES, display: { xs: 'none', sm: 'inline-flex' } }}
           icon={<VpnLockIcon />}
-          label={capitalizeFirstLetter(board?.type)}
+          label="Members only"
         />
       </Box>
 
@@ -89,7 +88,7 @@ function BoardBar({ board }) {
               anchorEl={anchor}
               onClose={() => setAnchor(null)}
             >
-              {mobile && <MenuItem disabled>{capitalizeFirstLetter(board?.type)} board</MenuItem>}
+              {mobile && <MenuItem disabled>Members only</MenuItem>}
               {unavailableActions.map(({ label }) => (
                 <MenuItem key={label} disabled>
                   {label}
