@@ -1,18 +1,19 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
+import { lazyWithReload } from '~/customLibs/lazyWithReload'
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 
 import { useDispatch, useSelector } from 'react-redux'
 import { restoreSessionAPI, selectCurrentUser, selectSessionStatus } from '~/redux/user/userSlice'
 
-const Board = lazy(() => import('~/pages/Boards/_id'))
-const Boards = lazy(() => import('~/pages/Boards'))
-const NotFound = lazy(() => import('~/pages/404/NotFound'))
-const Auth = lazy(() => import('~/pages/Auth/Auth'))
-const AccountVerification = lazy(() => import('~/pages/Auth/AccountVerification'))
-const Settings = lazy(() => import('~/pages/Settings/Settings'))
+const Board = lazyWithReload(() => import('~/pages/Boards/_id'))
+const Boards = lazyWithReload(() => import('~/pages/Boards'))
+const NotFound = lazyWithReload(() => import('~/pages/404/NotFound'))
+const Auth = lazyWithReload(() => import('~/pages/Auth/Auth'))
+const AccountVerification = lazyWithReload(() => import('~/pages/Auth/AccountVerification'))
+const Settings = lazyWithReload(() => import('~/pages/Settings/Settings'))
 
 /**
  * Giải pháp Clean Code trong việc xác định các route nào cần đăng nhập tài khoản xong thì mới cho truy cập

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -7,12 +7,13 @@ import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import CancelIcon from '@mui/icons-material/Cancel'
+import { lazyWithReload } from '~/customLibs/lazyWithReload'
 import {
   clearAndHideCurrentActiveCard,
   selectCurrentActiveCard,
 } from '~/redux/activeCard/activeCardSlice'
 
-const ActiveCard = lazy(() => import('./ActiveCard'))
+const ActiveCard = lazyWithReload(() => import('./ActiveCard'))
 
 export default function ActiveCardDialog() {
   const dispatch = useDispatch()
