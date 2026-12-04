@@ -9,6 +9,7 @@ import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import ActiveCardDialog from '~/components/Modal/ActiveCard/ActiveCardDialog'
 import { clearAndHideCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { selectCurrentUser } from '~/redux/user/userSlice'
+import { cardOrderChange, realCardIds } from '~/redux/activeBoard/boardOrder'
 import {
   enterBoard,
   fetchBoardDetailsAPI,
@@ -42,9 +43,6 @@ function BoardDetails({ boardId }) {
 
   const moveColumns = (columns) => persistOrder({ columnOrderIds: columns.map(({ _id }) => _id) })
 
-  const realCardIds = (cards) =>
-    cards.filter((card) => !card.FE_PlaceholderCard).map(({ _id }) => _id)
-
   const moveCardInTheSameColumn = (cards, columnId) =>
     persistOrder({ columnId, cardOrderIds: realCardIds(cards) })
 
@@ -54,13 +52,15 @@ function BoardDetails({ boardId }) {
     if (!previous || !next) return
 
     // Placeholder IDs are only used by the client to drop cards into an empty column.
-    return persistOrder({
-      currentCardId,
-      prevColumnId,
-      prevCardOrderIds: realCardIds(previous.cards),
-      nextColumnId,
-      nextCardOrderIds: realCardIds(next.cards),
-    })
+    return persistOrder(
+      cardOrderChange(
+        currentCardId,
+        prevColumnId,
+        nextColumnId,
+        realCardIds(previous.cards),
+        realCardIds(next.cards),
+      ),
+    )
   }
 
   if (failedBoardId === boardId) {

@@ -65,6 +65,7 @@ function Card({ card, overlay = false }) {
       }}
     >
       <CardActionArea
+        id={disabled ? undefined : `open-card-${card._id}`}
         onClick={setActiveCard}
         aria-label={`Open card ${card.title}`}
         sx={{ '&.Mui-focusVisible': { outline: '2px solid', outlineOffset: -2 } }}

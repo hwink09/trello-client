@@ -12,7 +12,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { MouseSensor, TouchSensor } from '~/customLibs/DndKitSensors'
-import { generatePlaceholderCard } from '~/utils/formatters'
+import { withCards } from '~/redux/activeBoard/boardOrder'
 import ListColumns from './ListColumns/ListColumns'
 import Column from './ListColumns/Column/Column'
 import Card from './ListColumns/Column/ListCards/Card/Card'
@@ -90,11 +90,6 @@ function getCardDrop(active, over) {
     targetId: over.id,
     belowTarget: translated && translated.top > over.rect.top + over.rect.height,
   }
-}
-
-function withCards(column, cards) {
-  const nextCards = cards.length ? cards : [generatePlaceholderCard(column)]
-  return { ...column, cards: nextCards, cardOrderIds: nextCards.map((card) => card._id) }
 }
 
 function moveCard(columns, source, target, { cardId, targetId, belowTarget }) {

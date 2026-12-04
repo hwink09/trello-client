@@ -17,15 +17,20 @@ const ActiveCard = lazyWithReload(() => import('./ActiveCard'))
 
 export default function ActiveCardDialog() {
   const dispatch = useDispatch()
-  const title = useSelector((state) => {
-    const card = selectCurrentActiveCard(state)
-    return card ? (card.title ?? 'Card details') : null
-  })
+  const card = useSelector(selectCurrentActiveCard)
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down('sm'))
 
-  if (title === null) return null
+  if (!card) return null
 
-  const close = () => dispatch(clearAndHideCurrentActiveCard())
+  const close = () => {
+    dispatch(clearAndHideCurrentActiveCard())
+    requestAnimationFrame(() => {
+      // After a cross-column move, the original trigger may have been replaced.
+      if (document.activeElement === document.body) {
+        document.getElementById(`open-card-${card._id}`)?.focus()
+      }
+    })
+  }
 
   return (
     <Dialog
@@ -34,14 +39,16 @@ export default function ActiveCardDialog() {
       fullWidth
       maxWidth={false}
       onClose={close}
-      aria-label={title}
+      aria-label={card.title ?? 'Card details'}
       slotProps={{
         paper: {
-          sx: {
+          sx: (theme) => ({
             maxWidth: 900,
             borderRadius: { xs: 0, sm: 2 },
-            bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#1A2027' : '#fff'),
-          },
+            backgroundImage: 'none',
+            bgcolor: '#fff',
+            ...theme.applyStyles('dark', { bgcolor: '#1A2027' }),
+          }),
         },
       }}
     >
@@ -57,7 +64,7 @@ export default function ActiveCardDialog() {
           </DialogContent>
         }
       >
-        <ActiveCard />
+        <ActiveCard key={card._id} />
       </Suspense>
     </Dialog>
   )

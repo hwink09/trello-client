@@ -1,35 +1,27 @@
-import { useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import moment from 'moment'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
+import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 
 import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
+import { isCommentSubmitKey, submitCardComment } from './commentSubmission'
 
 function CardActivitySection({ cardComments = [], onAddCardComment }) {
   const currentUser = useSelector(selectCurrentUser)
   const submittingRef = useRef(false)
+  const inputRef = useRef(null)
+  const inputId = useId()
+  const [status, setStatus] = useState('ready')
 
-  const handleAddCardComment = (event) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+  const handleSubmit = (event) => {
     event.preventDefault()
-
-    const input = event.target
-    const content = input.value.trim()
-    if (!content || submittingRef.current) return
-    submittingRef.current = true
-
-    onAddCardComment({ content })
-      .then(() => {
-        if (input.value.trim() === content) input.value = ''
-      })
-      .catch(() => {})
-      .finally(() => {
-        submittingRef.current = false
-      })
+    return submitCardComment(inputRef.current, submittingRef, onAddCardComment, setStatus)
   }
 
   // Embedded comments have no server-generated ID.
@@ -38,26 +30,50 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
   return (
     <Box sx={{ mt: 2 }}>
       {/* Xử lý thêm comment vào Card */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}
+      >
         <Avatar
-          sx={{ width: 36, height: 36, cursor: 'pointer' }}
-          alt="hwinkdev"
+          sx={{ width: 36, height: 36, mt: 0.5 }}
+          aria-hidden="true"
           src={currentUser?.avatar}
         />
-        <TextField
-          fullWidth
-          placeholder="Write a comment..."
-          type="text"
-          variant="outlined"
-          multiline
-          onKeyDown={handleAddCardComment}
-        />
+        <Box sx={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>
+          <TextField
+            id={inputId}
+            label="Write a comment"
+            fullWidth
+            multiline
+            minRows={2}
+            required
+            inputRef={inputRef}
+            slotProps={{ htmlInput: { maxLength: 10000, readOnly: status === 'posting' } }}
+            onKeyDown={(event) => {
+              if (!isCommentSubmitKey(event)) return
+              event.preventDefault()
+              inputRef.current.form?.requestSubmit()
+            }}
+          />
+          {status === 'failed' && (
+            <Alert severity="error">Comment could not be posted. Try again.</Alert>
+          )}
+          <Button
+            type="submit"
+            variant="contained"
+            loading={status === 'posting'}
+            sx={{ justifySelf: 'start', minHeight: 36 }}
+          >
+            {status === 'posting' ? 'Posting…' : 'Post comment'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Hiển thị danh sách các comments */}
       {cardComments.length === 0 && (
-        <Typography sx={{ pl: '45px', fontSize: '14px', fontWeight: '500', color: '#b1b1b1' }}>
-          No activity found!
+        <Typography variant="body2" sx={{ pl: 5.5, color: 'text.primary' }}>
+          No comments yet.
         </Typography>
       )}
       {cardComments.map((comment) => {
@@ -89,12 +105,14 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
               <Box
                 sx={{
                   display: 'block',
-                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#33485D' : 'white'),
+                  bgcolor: 'background.paper',
                   p: '8px 12px',
                   mt: '4px',
-                  border: '0.5px solid rgba(0, 0, 0, 0.2)',
+                  border: 1,
+                  borderColor: 'divider',
                   borderRadius: '4px',
                   wordBreak: 'break-word',
+                  whiteSpace: 'pre-wrap',
                   boxShadow: '0 0 1px rgba(0, 0, 0, 0.2)',
                 }}
               >

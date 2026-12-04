@@ -53,7 +53,7 @@ export const createNewCardAPI = async (newCardData) => {
 
 const pendingCardUpdates = new Map()
 
-export const updateCardDetailsAPI = (cardId, updateData) => {
+export const updateCardDetailsAPI = (cardId, updateData, { silent } = {}) => {
   const sessionVersion = getSessionVersion()
   const key = `${sessionVersion}:${cardId}`
   const previous = pendingCardUpdates.get(key)
@@ -61,6 +61,7 @@ export const updateCardDetailsAPI = (cardId, updateData) => {
   const save = async () => {
     const { data } = await authorizeAxiosInstance.put(`/v1/cards/${cardId}`, updateData, {
       _sessionVersion: sessionVersion,
+      silent,
     })
     return data
   }

@@ -7,11 +7,56 @@ function inExactOrder(items, ids) {
   return ordered.every(Boolean) ? ordered : null
 }
 
-const realCards = (column) => column.cards.filter((card) => !card.FE_PlaceholderCard)
+const realCards = (cards) => cards.filter((card) => !card.FE_PlaceholderCard)
+export const realCardIds = (cards) => realCards(cards).map(({ _id }) => _id)
 
-function withCards(column, cards) {
+export function withCards(column, cards) {
   const visibleCards = cards.length ? cards : [generatePlaceholderCard(column)]
   return { ...column, cards: visibleCards, cardOrderIds: visibleCards.map(({ _id }) => _id) }
+}
+
+export function cardOrderChange(cardId, sourceId, targetId, sourceOrder, targetOrder) {
+  return sourceId === targetId
+    ? { columnId: targetId, cardOrderIds: targetOrder }
+    : {
+        currentCardId: cardId,
+        prevColumnId: sourceId,
+        prevCardOrderIds: sourceOrder,
+        nextColumnId: targetId,
+        nextCardOrderIds: targetOrder,
+      }
+}
+
+export function cardMoveOrder(columns, card, targetId, position) {
+  const source = columns.find(({ _id }) => _id === card.columnId)
+  const target = columns.find(({ _id }) => _id === targetId)
+  if (!source || !target) return null
+  const sourceIds = realCardIds(source.cards)
+  const sourcePosition = sourceIds.indexOf(card._id)
+  const targetIds = realCardIds(target.cards).filter((id) => id !== card._id)
+  if (
+    sourcePosition < 0 ||
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position > targetIds.length ||
+    (source === target && sourcePosition === position)
+  )
+    return null
+  return cardOrderChange(
+    card._id,
+    source._id,
+    target._id,
+    sourceIds.filter((id) => id !== card._id),
+    targetIds.toSpliced(position, 0, card._id),
+  )
+}
+
+export function columnMoveOrder(columns, columnId, offset) {
+  const ids = columns.map(({ _id }) => _id)
+  const from = ids.indexOf(columnId)
+  const to = from + offset
+  if (from < 0 || to < 0 || to >= ids.length || from === to) return null
+  return { columnOrderIds: ids.toSpliced(from, 1).toSpliced(to, 0, columnId) }
 }
 
 // Reorder the current objects by ID so a drag preview cannot replace newer card or column data.
@@ -24,7 +69,7 @@ export function applyBoardOrder(board, order) {
   if (!('nextColumnId' in order)) {
     const column = board.columns.find(({ _id }) => _id === order.columnId)
     if (!column) return null
-    const cards = inExactOrder(realCards(column), order.cardOrderIds)
+    const cards = inExactOrder(realCards(column.cards), order.cardOrderIds)
     return (
       cards && {
         ...board,
@@ -36,7 +81,7 @@ export function applyBoardOrder(board, order) {
   const source = board.columns.find(({ _id }) => _id === order.prevColumnId)
   const target = board.columns.find(({ _id }) => _id === order.nextColumnId)
   if (!source || !target || source === target) return null
-  const sourceCards = realCards(source)
+  const sourceCards = realCards(source.cards)
   const moved = sourceCards.find(({ _id }) => _id === order.currentCardId)
   if (!moved) return null
 
@@ -45,7 +90,7 @@ export function applyBoardOrder(board, order) {
     order.prevCardOrderIds,
   )
   const next = inExactOrder(
-    [...realCards(target), { ...moved, columnId: target._id }],
+    [...realCards(target.cards), { ...moved, columnId: target._id }],
     order.nextCardOrderIds,
   )
   if (!previous || !next) return null

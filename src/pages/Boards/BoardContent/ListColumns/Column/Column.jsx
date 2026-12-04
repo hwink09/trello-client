@@ -11,13 +11,11 @@ import Divider from '@mui/material/Divider'
 import ListItemText from '@mui/material/ListItemText'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import TextField from '@mui/material/TextField'
-import ContentCut from '@mui/icons-material/ContentCut'
-import ContentCopy from '@mui/icons-material/ContentCopy'
-import ContentPaste from '@mui/icons-material/ContentPaste'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import Tooltip from '@mui/material/Tooltip'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import ArchiveIcon from '@mui/icons-material/Archive'
 import AddCardIcon from '@mui/icons-material/AddCard'
 import CloseIcon from '@mui/icons-material/Close'
 import DragHandleIcon from '@mui/icons-material/DragHandle'
@@ -28,14 +26,22 @@ import { CSS } from '@dnd-kit/utilities'
 import { createNewCardAPI, deleteColumnDetailsAPI, updateColumnDetailsAPI } from '~/apis'
 import {
   addCardToBoard,
+  persistBoardOrder,
   removeColumnFromBoard,
+  selectCurrentActiveBoard,
+  selectSavingOrder,
   updateColumnTitle,
 } from '~/redux/activeBoard/activeBoardSlice'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
+import { columnMoveOrder } from '~/redux/activeBoard/boardOrder'
 
 function Column({ column, overlay = false }) {
   const dispatch = useDispatch()
+  const board = useSelector(selectCurrentActiveBoard)
+  const savingOrder = useSelector((state) => selectSavingOrder(state, column.boardId))
+  const moveLeft = board && columnMoveOrder(board.columns, column._id, -1)
+  const moveRight = board && columnMoveOrder(board.columns, column._id, 1)
 
   const [openNewCardForm, setOpenNewCardForm] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState('')
@@ -125,6 +131,12 @@ function Column({ column, overlay = false }) {
   const open = Boolean(anchorEl)
   const handleClick = (event) => setAnchorEl(event.currentTarget)
   const handleClose = () => setAnchorEl(null)
+  const moveColumn = async (order) => {
+    const trigger = anchorEl
+    const result = await dispatch(persistBoardOrder(column.boardId, order))
+    if (trigger?.isConnected && document.activeElement === document.body) trigger.focus()
+    if (result?.meta.requestStatus === 'fulfilled') toast.success('Column moved.')
+  }
 
   const menuId = `column-${column._id}-menu`
   // Phải bọc div ở đây vì vấn đề chiều cao của column khi kéo thả sẽ có bug kiểu kiểu flickering
@@ -202,25 +214,18 @@ function Column({ column, overlay = false }) {
                 <ListItemText>Add New Card</ListItemText>
               </MenuItem>
 
-              <MenuItem>
+              <MenuItem disabled={!moveLeft || savingOrder} onClick={() => moveColumn(moveLeft)}>
                 <ListItemIcon>
-                  <ContentCut fontSize="small" />
+                  <ArrowBackIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText>Cut</ListItemText>
+                <ListItemText>Move column left</ListItemText>
               </MenuItem>
 
-              <MenuItem>
+              <MenuItem disabled={!moveRight || savingOrder} onClick={() => moveColumn(moveRight)}>
                 <ListItemIcon>
-                  <ContentCopy fontSize="small" />
+                  <ArrowForwardIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText>Copy</ListItemText>
-              </MenuItem>
-
-              <MenuItem>
-                <ListItemIcon>
-                  <ContentPaste fontSize="small" />
-                </ListItemIcon>
-                <ListItemText>Paste</ListItemText>
+                <ListItemText>Move column right</ListItemText>
               </MenuItem>
 
               <Divider />
@@ -238,13 +243,6 @@ function Column({ column, overlay = false }) {
                   <DeleteForeverIcon className="delete-forever-icon" fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>Delete this column</ListItemText>
-              </MenuItem>
-
-              <MenuItem>
-                <ListItemIcon>
-                  <ArchiveIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText>Archive this column</ListItemText>
               </MenuItem>
             </Menu>
           </Box>
