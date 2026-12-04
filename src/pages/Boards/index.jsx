@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import AppBar from '~/components/AppBar/AppBar'
@@ -10,8 +10,6 @@ import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import Divider from '@mui/material/Divider'
 import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard'
-import ListAltIcon from '@mui/icons-material/ListAlt'
-import HomeIcon from '@mui/icons-material/Home'
 import ArrowRightIcon from '@mui/icons-material/ArrowRight'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -25,7 +23,7 @@ import SidebarCreateBoardModal from './create'
 import { styled } from '@mui/material/styles'
 import { fetchBoardsAPI } from '~/apis'
 import { selectCurrentUser } from '~/redux/user/userSlice'
-import { boardPagination } from '~/utils/boardPagination'
+import { boardPagination, clearBoardSearch } from '~/utils/boardPagination'
 // Styles của mấy cái Sidebar item menu, anh gom lại ra đây cho gọn.
 const SidebarItem = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -48,6 +46,20 @@ function Boards() {
   const [reload, setReload] = useState(0)
   const { search } = useLocation()
   const userId = useSelector((state) => selectCurrentUser(state)?._id)
+  const needsHeadingFocusRef = useRef(false)
+  const headingRef = useRef(null)
+
+  const afterBoardCreate = () => {
+    needsHeadingFocusRef.current = true
+    setReload((count) => count + 1)
+  }
+
+  useEffect(() => {
+    if (result?.reload === reload && headingRef.current && needsHeadingFocusRef.current) {
+      headingRef.current.focus()
+      needsHeadingFocusRef.current = false
+    }
+  }, [result, reload])
 
   useEffect(() => {
     const request = new AbortController()
@@ -77,6 +89,8 @@ function Boards() {
 
   const { boards, totalBoards } = result.data
   const { page, count, searchForPage } = boardPagination(search, totalBoards)
+  const hasFilter = Boolean(new URLSearchParams(search).get('q[title]'))
+  const showFirstBoard = !hasFilter && totalBoards === 0
 
   return (
     <Container disableGutters maxWidth={false}>
@@ -89,30 +103,52 @@ function Boards() {
                 <SpaceDashboardIcon fontSize="small" />
                 Boards
               </SidebarItem>
-              <SidebarItem>
-                <ListAltIcon fontSize="small" />
-                Templates
-              </SidebarItem>
-              <SidebarItem>
-                <HomeIcon fontSize="small" />
-                Home
-              </SidebarItem>
             </Stack>
-            <Divider sx={{ my: 1 }} />
-            <Stack direction="column" spacing={1}>
-              <SidebarCreateBoardModal afterBoardCreate={() => setReload((count) => count + 1)} />
-            </Stack>
+            {!showFirstBoard && (
+              <>
+                <Divider sx={{ my: 1 }} />
+                <SidebarCreateBoardModal afterBoardCreate={afterBoardCreate} />
+              </>
+            )}
           </Grid>
 
           <Grid size={{ xs: 12, sm: 9 }} sx={{ minWidth: 0 }}>
-            <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 3 }}>
+            <Typography
+              ref={headingRef}
+              tabIndex={-1}
+              component="h1"
+              variant="h4"
+              sx={{ fontWeight: 'bold', mb: 3 }}
+            >
               Your boards:
             </Typography>
 
             {boards.length === 0 && (
-              <Typography component="span" variant="inherit" sx={{ fontWeight: 'bold', mb: 3 }}>
-                No result found!
-              </Typography>
+              <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+                <Typography color="text.primary">
+                  {showFirstBoard
+                    ? 'You don’t have any boards yet.'
+                    : totalBoards === 0
+                      ? 'No boards match your search.'
+                      : 'There are no boards on this page.'}
+                </Typography>
+                {showFirstBoard ? (
+                  <SidebarCreateBoardModal prominent afterBoardCreate={afterBoardCreate} />
+                ) : (
+                  <Button
+                    component={Link}
+                    variant="outlined"
+                    onClick={(event) => {
+                      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        needsHeadingFocusRef.current = true
+                      }
+                    }}
+                    to={`/boards${totalBoards === 0 ? clearBoardSearch(search) : searchForPage(1)}`}
+                  >
+                    {totalBoards === 0 ? 'Clear search' : 'Go to first page'}
+                  </Button>
+                )}
+              </Stack>
             )}
 
             {boards.length > 0 && (

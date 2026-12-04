@@ -1,17 +1,9 @@
-import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import DashboardIcon from '@mui/icons-material/Dashboard'
 import VpnLockIcon from '@mui/icons-material/VpnLock'
-import AddToDriveIcon from '@mui/icons-material/AddToDrive'
-import ElectricBoltIcon from '@mui/icons-material/ElectricBolt'
-import FilterListIcon from '@mui/icons-material/FilterList'
 import Tooltip from '@mui/material/Tooltip'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import BoardUserGroup from './BoardUserGroup'
 import InviteBoardUser from './InviteBoardUser'
 
@@ -25,16 +17,9 @@ const MENU_STYLES = {
     color: 'white',
   },
 }
-const unavailableActions = [
-  { label: 'Add to Google Drive', Icon: AddToDriveIcon },
-  { label: 'Automation', Icon: ElectricBoltIcon },
-  { label: 'Filter', Icon: FilterListIcon },
-]
-
 function BoardBar({ board }) {
   const compact = useMediaQuery((theme) => theme.breakpoints.down('md'))
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('sm'))
-  const [anchor, setAnchor] = useState(null)
 
   return (
     <Box
@@ -60,47 +45,14 @@ function BoardBar({ board }) {
           />
         </Tooltip>
         <Chip
-          sx={{ ...MENU_STYLES, display: { xs: 'none', sm: 'inline-flex' } }}
+          sx={{ ...MENU_STYLES, flexShrink: 0, px: 0 }}
+          size="small"
           icon={<VpnLockIcon />}
           label="Members only"
         />
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, flexShrink: 0 }}>
-        {compact ? (
-          <>
-            <Tooltip title="More board actions">
-              <IconButton
-                aria-label="More board actions"
-                aria-haspopup="menu"
-                aria-expanded={Boolean(anchor)}
-                aria-controls={anchor ? 'board-actions-menu' : undefined}
-                size="small"
-                sx={{ color: 'white' }}
-                onClick={(event) => setAnchor(event.currentTarget)}
-              >
-                <MoreHorizIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Menu
-              id="board-actions-menu"
-              open={Boolean(anchor)}
-              anchorEl={anchor}
-              onClose={() => setAnchor(null)}
-            >
-              {mobile && <MenuItem disabled>Members only</MenuItem>}
-              {unavailableActions.map(({ label }) => (
-                <MenuItem key={label} disabled>
-                  {label}
-                </MenuItem>
-              ))}
-            </Menu>
-          </>
-        ) : (
-          unavailableActions.map(({ label, Icon }) => (
-            <Chip key={label} sx={MENU_STYLES} icon={<Icon />} label={label} disabled />
-          ))
-        )}
         {/* Xử lí mời thành viên vào Board */}
         <InviteBoardUser boardId={board._id} />
         {/* Xử lí hiển thị danh sách thành viên của Board */}

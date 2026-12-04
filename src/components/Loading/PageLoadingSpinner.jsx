@@ -5,16 +5,18 @@ import Typography from '@mui/material/Typography'
 function PageLoadingSpinner({ caption }) {
   return (
     <Box
+      role="status"
       sx={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        minHeight: '100dvh',
+        px: 2,
       }}
     >
-      <CircularProgress />
+      <CircularProgress aria-hidden="true" />
       <Typography>{caption}</Typography>
     </Box>
   )

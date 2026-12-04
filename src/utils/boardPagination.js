@@ -18,3 +18,11 @@ export function boardPagination(search, totalBoards) {
     },
   }
 }
+
+export function clearBoardSearch(search) {
+  const params = new URLSearchParams(search)
+  params.delete('q[title]')
+  params.delete('page')
+  const query = params.toString()
+  return query ? `?${query}` : ''
+}

@@ -5,44 +5,19 @@ import AppsIcon from '@mui/icons-material/Apps'
 import trelloLogo from '~/assets/trello.svg?react'
 import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
-import WorkSpaces from './Menus/WorkSpaces'
-import Recent from './Menus/Recent'
-import Template from './Menus/Template'
-import Starred from './Menus/Starred'
 import Profiles from './Menus/Profiles'
-import Button from '@mui/material/Button'
 import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
 import Popover from '@mui/material/Popover'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import SearchIcon from '@mui/icons-material/Search'
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
-import LibraryAddIcon from '@mui/icons-material/LibraryAdd'
 import { Link } from 'react-router-dom'
 import Notifications from './Notifications/Notifications'
 import AutoCompleteSearchBoard from './SearchBoards/AutoCompleteSearchBoard'
 
 function AppBar() {
   const compactSearch = useMediaQuery((theme) => theme.breakpoints.down('md'))
-  const compactNavigation = useMediaQuery((theme) => theme.breakpoints.down('lg'))
   const [searchAnchor, setSearchAnchor] = useState(null)
-  const [navigationAnchor, setNavigationAnchor] = useState(null)
-  const secondaryActions = (
-    <>
-      <WorkSpaces />
-      <Recent />
-      <Starred />
-      <Template />
-      <Button
-        disabled
-        variant="outlined"
-        startIcon={<LibraryAddIcon />}
-        sx={{ '&.Mui-disabled': { color: 'white', opacity: 0.6 } }}
-      >
-        Create
-      </Button>
-    </>
-  )
 
   return (
     <Box
@@ -93,43 +68,6 @@ function AppBar() {
             </Typography>
           </Box>
         </Link>
-
-        {compactNavigation ? (
-          <>
-            <Tooltip title="More navigation">
-              <IconButton
-                aria-label="More navigation"
-                aria-expanded={Boolean(navigationAnchor)}
-                aria-controls={navigationAnchor ? 'app-navigation-popover' : undefined}
-                size="small"
-                sx={{ color: 'white' }}
-                onClick={(event) => setNavigationAnchor(event.currentTarget)}
-              >
-                <MoreHorizIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Popover
-              id="app-navigation-popover"
-              open={Boolean(navigationAnchor)}
-              anchorEl={navigationAnchor}
-              onClose={() => setNavigationAnchor(null)}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-              slotProps={{
-                paper: {
-                  sx: {
-                    p: 1,
-                    display: 'grid',
-                    bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#3c2e50' : '#1565c0'),
-                  },
-                },
-              }}
-            >
-              {secondaryActions}
-            </Popover>
-          </>
-        ) : (
-          <Box sx={{ display: 'flex', gap: 1 }}>{secondaryActions}</Box>
-        )}
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1, lg: 2 } }}>

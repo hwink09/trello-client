@@ -12,21 +12,16 @@ function NotFound() {
   return (
     <Box
       sx={{
-        width: '100vw',
-        height: '100vh',
+        minHeight: '100dvh',
         bgcolor: '#25344C',
         color: 'white',
       }}
     >
       <Box
         sx={{
-          '@keyframes stars': {
-            '0%': { backgroundPosition: '-100% 100%' },
-            '100%': { backgroundPosition: '0 0 ' },
-          },
-          animation: 'stars 12s linear infinite alternate',
-          width: '100%',
-          height: '100%',
+          minHeight: '100dvh',
+          px: 2,
+          py: 3,
           backgroundImage: `url(${particles})`,
           backgroundSize: 'contain',
           backgroundRepeat: 'repeat',
@@ -38,7 +33,7 @@ function NotFound() {
           justifyContent: 'center',
         }}
       >
-        <Typography variant="h1" sx={{ fontSize: '100px', fontWeight: 800 }}>
+        <Typography variant="h1" sx={{ fontSize: 'clamp(3rem, 15vw, 6.25rem)', fontWeight: 800 }}>
           404
         </Typography>
         <Typography
@@ -75,21 +70,23 @@ function NotFound() {
           ?<br />
           Hmm, looks like that page doesn&apos;t exist.
         </Typography>
-        <Box sx={{ width: '390px', height: '390px', position: 'relative' }}>
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 'min(100%, 390px, 52svh)',
+            position: 'relative',
+            '& > svg:last-child': { display: 'block', width: '100%', height: 'auto' },
+          }}
+        >
           <SvgIcon
             component={AstronautSvg}
             inheritViewBox
             sx={{
-              width: '50px',
-              height: '50px',
+              width: '13%',
+              height: 'auto',
               position: 'absolute',
-              top: '20px',
-              right: '25px',
-              '@keyframes spinAround': {
-                from: { transform: 'rotate(0deg)' },
-                to: { transform: 'rotate(360deg)' },
-              },
-              animation: 'spinAround 5s linear 0s infinite',
+              top: '5%',
+              right: '6%',
             }}
           />
           {/* Đoạn này nếu chỉ cần hiện file SVG mà không cần custom css bằng SX prop thì không cần dùng SvgIcon mà cứ gọi trực tiếp luôn cũng được */}

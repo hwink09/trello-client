@@ -52,7 +52,7 @@ const BOARD_TYPES = {
 /**
  * Bản chất của cái component SidebarCreateBoardModal này chúng ta sẽ trả về một cái SidebarItem để hiển thị ở màn Board List cho phù hợp giao diện bên đó, đồng thời nó cũng chứa thêm một cái Modal để xử lý riêng form create board nhé.
  */
-function SidebarCreateBoardModal({ afterBoardCreate }) {
+function SidebarCreateBoardModal({ afterBoardCreate, prominent = false }) {
   const {
     control,
     register,
@@ -81,10 +81,16 @@ function SidebarCreateBoardModal({ afterBoardCreate }) {
   // <>...</> nhắc lại cho bạn anof chưa biết hoặc quên nhé: nó là React Fragment, dùng để bọc các phần tử lại mà không cần chỉ định DOM Node cụ thể nào cả.
   return (
     <>
-      <SidebarItem onClick={handleOpenModal}>
-        <LibraryAddIcon fontSize="small" />
-        Create a new board
-      </SidebarItem>
+      {prominent ? (
+        <Button variant="contained" startIcon={<LibraryAddIcon />} onClick={handleOpenModal}>
+          Create board
+        </Button>
+      ) : (
+        <SidebarItem onClick={handleOpenModal}>
+          <LibraryAddIcon fontSize="small" />
+          Create a new board
+        </SidebarItem>
+      )}
 
       <Dialog
         fullWidth
