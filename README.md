@@ -1,101 +1,126 @@
-# Trello Client
+# Hwink Trello
 
-A React frontend for managing Kanban boards, columns, and cards. It connects to the [Trello API](https://github.com/hwink09/trello-server) for accounts, board data, uploads, and invitations.
+A Kanban workspace for organizing work into boards, columns, and cards and collaborating with invited teammates.
 
-- Move cards and reorder columns by dragging or with keyboard-operable move controls.
-- Search and paginate boards, write Markdown descriptions and comments, and upload JPEG or PNG covers and avatars.
-- Receive board invitations in the notification list and reconcile missed invitations when Socket.IO reconnects.
-- Use light, dark, or system color mode.
+![React 19](https://img.shields.io/badge/React-19-087EA4)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF)
+![Material UI 9](https://img.shields.io/badge/Material%20UI-9-007FFF)
+![Redux Toolkit 2](https://img.shields.io/badge/Redux%20Toolkit-2-764ABC)
 
-## Requirements and stack
+[Live demo](https://hwink-trello-web-six.vercel.app) · [Backend repository](https://github.com/hwink09/trello-server)
 
-- Node.js 24.x and npm
-- React 19, Vite 8, and JavaScript with ESM
-- Material UI 9 and Emotion 11
-- Redux Toolkit 2, React Redux 9, and Redux Persist 6
-- React Router 7, Axios 1, and Socket.IO Client 4
+## Overview
 
-## Local development
+Hwink Trello is a React single-page app for planning and tracking work. Create a board, arrange tasks as they move through columns, and use card descriptions and comments to keep context in one place. The companion API handles accounts, board data, image uploads, and invitations.
 
-From the repository root, install dependencies and copy the environment example into a development-only file.
+## Features
+
+- **Boards and columns** — Create boards, find them by title, and browse paginated results. Add, rename, reorder, and delete columns.
+- **Card management** — Create, edit, and delete cards. Reorder cards within a column or move them across columns using mouse, touch, or keyboard drag-and-drop. The card dialog and column menus also offer move controls.
+- **Card details** — Write Markdown descriptions, post comments, manage card members, and upload cover images.
+- **Board invitations** — Invite teammates by email and accept or decline invitations from the notification menu. New invitations can arrive in real time, and the list refreshes when the connection returns.
+- **Accounts and appearance** — Register, verify an email address, request a replacement verification link, and sign in. Update your display name, avatar, or password in Settings. Use compact navigation on narrower screens and choose light, dark, or system color mode.
+
+## Tech stack
+
+| Area                     | Technology                                        |
+| ------------------------ | ------------------------------------------------- |
+| Application and routing  | React, JavaScript (ES modules), React Router      |
+| UI and interactions      | Material UI, Emotion, dnd-kit, React Toastify     |
+| State                    | Redux Toolkit, React Redux, Redux Persist         |
+| Forms and validation     | React Hook Form and shared client-side validators |
+| Markdown                 | uiw React Markdown Editor and rehype-sanitize     |
+| API and real-time events | Axios for REST, Socket.IO Client for invitations  |
+| Build and checks         | Vite, Vitest with V8 coverage, ESLint, Prettier   |
+
+## Architecture
+
+- **Routing and state** — React Router loads screens on demand and waits for session restoration before opening protected board and settings routes. Redux Toolkit manages the active board, card selection, user session, and notifications. Redux Persist caches a limited display profile. [Route configuration](src/App.jsx)
+- **REST and authentication** — Board and card changes go through the companion REST API, which enforces session and resource permissions. Axios makes credentialed requests using HttpOnly cookies issued by the API. When the access token expires, concurrent requests share one refresh and each affected request retries once. Card and column moves update the board optimistically and reread the saved order if a write fails.
+- **Real-time invitations** — An authenticated Socket.IO connection delivers new invitations. The notification list loads through REST and reconciles missed invitations on reconnect.
+
+## Project structure
+
+```text
+src/
+├── apis/          REST API functions
+├── assets/        Icons and illustrations
+├── components/    App bar, card dialogs, forms, and shared feedback
+├── pages/         Board, authentication, settings, and error screens
+├── redux/         Store, slices, and async thunks
+├── utils/         Axios configuration, validators, and shared helpers
+├── socketClient.js
+└── theme.js
+tests/
+├── integration/
+└── unit/
+```
+
+## Getting started
+
+You’ll need Git, Node.js 24.x, npm, and a running [companion API](https://github.com/hwink09/trello-server#local-development).
 
 ```sh
+git clone https://github.com/hwink09/trello-client.git
+cd trello-client
 npm ci
 cp .env.example .env.development.local
+```
+
+In PowerShell, use `Copy-Item .env.example .env.development.local` for the copy step. The example points to `http://localhost:8017`. Use the same hostname for the frontend and API during local development, and set the API’s `WEBSITE_DOMAIN_DEV` to the exact frontend origin, typically `http://localhost:5173`.
+
+```sh
 npm run dev
 ```
 
-In PowerShell, use `Copy-Item .env.example .env.development.local` for the copy step. Start the [companion API](https://github.com/hwink09/trello-server#local-development) on `http://localhost:8017` with a disposable database. Open Vite's printed URL. Use the same hostname in both frontend and backend URLs, and keep the Vite origin aligned with the API's `WEBSITE_DOMAIN_DEV`.
-
-## Backend configuration
-
-`VITE_API_URL` is the public backend base URL shared by Axios and Socket.IO. Vite requires it when starting development or building the app and embeds it into the client bundle. Keep credentials and backend secrets out of `VITE_` variables. Restart the dev server or rebuild after changing the value.
-
-| Environment            | Where to configure it                     | Value                          |
-| ---------------------- | ----------------------------------------- | ------------------------------ |
-| Local development      | `.env.development.local`                  | `http://localhost:8017`        |
-| Isolated build preview | `.env.production.local`                   | `http://localhost:8017`        |
-| Vercel production      | Environment Variables in Project Settings | HTTPS URL of the companion API |
-
-Set the variable in Vercel's Preview environment too if you use preview deployments. The backend must allow the frontend origin for credentialed HTTP requests and Socket.IO connections. [Vite environment variables](https://v8.vite.dev/guide/env-and-mode) and [Vercel environment settings](https://vercel.com/docs/environment-variables)
-
-## Production build and preview
-
-Set the API URL for the build you want to preview. Use the loopback API for local verification.
+Open the URL Vite prints. To build and preview locally, copy [.env.example](.env.example) to `.env.production.local` and set the API URL for that build.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Vite writes to `dist/`. Preview serves those files with the API URL embedded at build time. For a local preview, set the API's development frontend origin to the printed preview origin, typically `http://localhost:4173`.
+Vite writes the build to `dist/`. When previewing against the local API, set `WEBSITE_DOMAIN_DEV` to the printed preview origin, typically `http://localhost:4173`.
 
-On Vercel, use Node.js 24.x, `npm ci`, `npm run build`, and output directory `dist`. The checked-in `vercel.json` rewrites SPA routes and applies a no-referrer header to the verification route. Verify a direct board or verification URL, signed-in refresh and logout, and Socket.IO delivery on the actual origins before release. The API permits one frontend origin per build mode, so a preview domain needs a matching isolated API.
+## Environment variables
 
-## Application structure
+| Variable       | Purpose                                         | Local example           |
+| -------------- | ----------------------------------------------- | ----------------------- |
+| `VITE_API_URL` | Public backend base URL for Axios and Socket.IO | `http://localhost:8017` |
 
-| Path                                       | Responsibility                                 |
-| ------------------------------------------ | ---------------------------------------------- |
-| `src/App.jsx`                              | Route loading and the authenticated route gate |
-| `src/pages/`                               | Boards, authentication, settings, and errors   |
-| `src/components/`                          | App bar, card dialog, forms, and feedback      |
-| `src/redux/`                               | Board, card, user, and notification state      |
-| `src/apis/`, `src/utils/authorizeAxios.js` | Credentialed requests and session refresh      |
-| `src/socketClient.js`                      | Cookie-authenticated invitation connection     |
-| `src/theme.js`                             | Shared MUI theme and color schemes             |
-| `tests/`                                   | Vitest unit and integration suites             |
+Vite requires this value for development and builds. It embeds the value in the client bundle, so keep secrets on the backend. Restart Vite or rebuild after changing it.
 
-The route loads the active board into Redux. Drag and non-drag moves share an optimistic save path and reread the persisted order on failure. The card dialog reads the current board record, and edits to one card are saved in request order. The Markdown dependency loads when a stored description needs rendering or the editor opens.
+## Available scripts
 
-## Commands
+| Command                 | Purpose                                      |
+| ----------------------- | -------------------------------------------- |
+| `npm run dev`           | Start the Vite development server            |
+| `npm run build`         | Build production assets into `dist/`         |
+| `npm run preview`       | Serve the existing production build locally  |
+| `npm test`              | Run the Vitest suite once                    |
+| `npm run test:watch`    | Run Vitest in watch mode                     |
+| `npm run test:coverage` | Generate a V8 coverage report in `coverage/` |
+| `npm run lint`          | Run ESLint with zero warnings allowed        |
+| `npm run lint:fix`      | Run ESLint and apply available fixes         |
+| `npm run format`        | Format supported files with Prettier         |
+| `npm run format:check`  | Check formatting without writing files       |
 
-| Command                 | Purpose                                |
-| ----------------------- | -------------------------------------- |
-| `npm run dev`           | Start Vite with hot updates            |
-| `npm run build`         | Build production assets in `dist/`     |
-| `npm run preview`       | Serve the local production build       |
-| `npm test`              | Run Vitest once                        |
-| `npm run test:watch`    | Watch tests with Vitest                |
-| `npm run test:coverage` | Generate Vitest V8 coverage            |
-| `npm run lint`          | Run ESLint with zero warnings allowed  |
-| `npm run lint:fix`      | Apply available ESLint fixes           |
-| `npm run format`        | Format supported files with Prettier   |
-| `npm run format:check`  | Check formatting without writing files |
+Vitest discovers unit and integration suites under `tests/`. For a focused run, use `npm test -- tests/integration/boardOrdering.test.js`.
 
-Vitest discovers `*.test.js` only under `tests/`. Unit tests cover validation, movement and form helpers. Integration tests use Axios and Socket.IO doubles or render component markup in Node. V8 coverage is written to `coverage/`. For a focused run, use `npm test -- tests/integration/boardOrdering.test.js`.
+## Deployment
 
-## Verification and invitations
+- Import this repository in Vercel with the **Vite** preset. Use Node.js 24.x, `npm ci` to install, `npm run build` to build, and `dist` as the output directory.
+- Set `VITE_API_URL` to the backend’s HTTPS base URL in the Vercel **Production** environment. Configure it in **Preview** too if you use preview deployments. Redeploy to pick up changes.
+- Set `WEBSITE_DOMAIN_PRODUCTION` on the production API to the exact Vercel frontend origin. The API allows one frontend origin per server mode for credentialed HTTP requests and Socket.IO. Use a matching API environment for a separate preview origin.
+- The checked-in Vercel configuration rewrites SPA routes to `index.html` for direct links and sets `Referrer-Policy: no-referrer` on `/account/verification`. [Vercel configuration](vercel.json)
 
-- Verification links use `/account/verification?token=…&email=…`. The page replaces the query after capturing it in memory. A temporary request failure can be retried on the page. After a reload of the cleaned URL, reopen the email link or request a replacement. The app sets a no-referrer policy.
-- Resend uses generic acknowledgement text. A `429` uses the API's exposed `Retry-After` header when available, with a local cooldown fallback for older APIs. Avatar and card cover pickers accept JPEG and PNG up to 10 MiB. The API validates the file contents.
-- Invitation creation shows separate feedback for a new `201` and an existing pending `200`. The recipient's notification list loads with `GET /v1/invitations` even when the socket is offline. It merges new `BE_USER_INVITED_TO_BOARD` events by invitation ID and refreshes on socket connection or manual retry. Boards are accessible to owners and members for both stored board types.
+## Related repository
 
-## Session behavior and limitations
+[Hwink Trello API](https://github.com/hwink09/trello-server) provides the Express endpoints, MongoDB persistence, and Socket.IO server.
 
-- Axios sends cookies with requests. An expired access JWT returns `410`, which triggers one shared refresh through `GET /v1/users/refresh_token`. The UI clears account state when the session is no longer usable. Redux Persist stores a limited display profile. Cookies are issued by the API and remain HttpOnly.
-- Live board edits are saved through REST. Socket.IO carries invitation events. Separate sessions can still supersede each other's valid reorder of the same items.
-- The client accepts avatar and card-cover images. Generic attachments, templates and automation are outside the supported workflows.
-- Isolated browser checks covered card movement, comments, contrast and narrow error pages. Deployed browser cookies, invitations behind the hosting proxy, and provider behavior still need release-environment verification.
+## Author
+
+[hwink](https://github.com/hwink09)
 
 ## License
 
