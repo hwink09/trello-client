@@ -15,6 +15,7 @@ import {
   selectSavingOrder,
 } from '~/redux/activeBoard/activeBoardSlice'
 import { cardMoveOrder, realCardIds } from '~/redux/activeBoard/boardOrder'
+import CardSidebarItem from './CardSidebarItem'
 
 function CardMove({ card }) {
   const dispatch = useDispatch()
@@ -50,15 +51,10 @@ function CardMove({ card }) {
 
   return (
     <>
-      <Button
-        variant="outlined"
-        startIcon={<ArrowForwardOutlinedIcon />}
-        aria-haspopup="dialog"
-        onClick={open}
-        sx={{ justifyContent: 'flex-start' }}
-      >
+      <CardSidebarItem component="button" type="button" aria-haspopup="dialog" onClick={open}>
+        <ArrowForwardOutlinedIcon fontSize="small" />
         Move card
-      </Button>
+      </CardSidebarItem>
       <Dialog
         open={Boolean(destination)}
         onClose={close}
