@@ -14,7 +14,23 @@ function ModeSelect() {
   const { mode, setMode } = useColorScheme()
 
   return (
-    <FormControl size="small" sx={{ minWidth: '120px' }}>
+    <FormControl
+      size="small"
+      sx={(theme) => ({
+        minWidth: 120,
+        [theme.breakpoints.down(360)]: {
+          minWidth: 64,
+          '& .MuiSelect-select span': {
+            position: 'absolute',
+            width: 1,
+            height: 1,
+            overflow: 'hidden',
+            clipPath: 'inset(50%)',
+            whiteSpace: 'nowrap',
+          },
+        },
+      })}
+    >
       <InputLabel
         id="color-mode-label"
         sx={{
@@ -43,21 +59,21 @@ function ModeSelect() {
         <MenuItem value="light">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <LightModeIcon fontSize="small" />
-            Light
+            <span>Light</span>
           </Box>
         </MenuItem>
 
         <MenuItem value="system">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <SettingsBrightnessIcon fontSize="small" />
-            System
+            <span>System</span>
           </Box>
         </MenuItem>
 
         <MenuItem value="dark">
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <DarkModeOutlinedIcon fontSize="small" />
-            Dark
+            <span>Dark</span>
           </Box>
         </MenuItem>
       </Select>
