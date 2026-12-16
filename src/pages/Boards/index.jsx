@@ -6,7 +6,6 @@ import PageLoadingSpinner from '~/components/Loading/PageLoadingSpinner'
 import Container from '@mui/material/Container'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import Divider from '@mui/material/Divider'
 import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard'
@@ -93,26 +92,47 @@ function Boards() {
   const showFirstBoard = !hasFilter && totalBoards === 0
 
   return (
-    <Container disableGutters maxWidth={false}>
+    <Container
+      disableGutters
+      maxWidth={false}
+      sx={{
+        height: '100dvh',
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: 'auto minmax(0, 1fr)',
+      }}
+    >
       <AppBar />
-      <Box sx={{ paddingX: 2, my: 4 }}>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 3 }}>
-            <Stack direction="column" spacing={1}>
-              <SidebarItem className="active">
-                <SpaceDashboardIcon fontSize="small" />
-                Boards
-              </SidebarItem>
-            </Stack>
-            {!showFirstBoard && (
-              <>
-                <Divider sx={{ my: 1 }} />
-                <SidebarCreateBoardModal afterBoardCreate={afterBoardCreate} />
-              </>
-            )}
-          </Grid>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: '200px minmax(0, 1fr)',
+            md: '240px minmax(0, 1fr)',
+          },
+          gridTemplateRows: { xs: 'auto minmax(0, 1fr)', sm: 'minmax(0, 1fr)' },
+          pt: { xs: 2, sm: 4 },
+          pl: { sm: 2 },
+        }}
+      >
+        <Box sx={{ alignSelf: 'start', px: { xs: 2, sm: 0 }, mb: { xs: 2, sm: 0 } }}>
+          <Stack direction="column" spacing={1}>
+            <SidebarItem className="active">
+              <SpaceDashboardIcon fontSize="small" />
+              Boards
+            </SidebarItem>
+          </Stack>
+          {!showFirstBoard && (
+            <>
+              <Divider sx={{ my: 1 }} />
+              <SidebarCreateBoardModal afterBoardCreate={afterBoardCreate} />
+            </>
+          )}
+        </Box>
 
-          <Grid size={{ xs: 12, sm: 9 }} sx={{ minWidth: 0 }}>
+        <Box component="main" sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', px: 2, pb: 1 }}>
             <Typography
               ref={headingRef}
               tabIndex={-1}
@@ -199,41 +219,44 @@ function Boards() {
                 ))}
               </Box>
             )}
+          </Box>
 
-            {/* Trường hợp gọi API và có totalBoards trong Database trả về thì render khu vực phân trang  */}
-            {totalBoards > 0 && (
-              <Box
-                sx={{
-                  my: 3,
-                  pr: { xs: 0, sm: 5 },
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                }}
-              >
-                <Pagination
-                  size="medium"
-                  sx={{ '& .MuiPagination-ul': { justifyContent: 'flex-end' } }}
-                  color="secondary"
-                  showFirstButton
-                  showLastButton
-                  // Giá trị prop count của component Pagination là để hiển thị tổng số lượng page, công thức là lấy Tổng số lượng bản ghi chia cho số lượng bản ghi muốn hiển thị trên 1 page (ví dụ thường để 12, 24, 26, 48...vv). sau cùng là làm tròn số lên bằng hàm Math.ceil
-                  count={count}
-                  // Giá trị của page hiện tại đang đứng
-                  page={page}
-                  // Render các page item và đồng thời cũng là những cái link để chúng ta click chuyển trang
-                  renderItem={(item) => (
-                    <PaginationItem
-                      component={Link}
-                      to={`/boards${searchForPage(item.page)}`}
-                      {...item}
-                    />
-                  )}
-                />
-              </Box>
-            )}
-          </Grid>
-        </Grid>
+          {/* Trường hợp gọi API và có totalBoards trong Database trả về thì render khu vực phân trang  */}
+          {totalBoards > 0 && (
+            <Box
+              sx={{
+                flexShrink: 0,
+                px: 2,
+                py: 1.5,
+                borderTop: 1,
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: { xs: 'center', sm: 'flex-end' },
+              }}
+            >
+              <Pagination
+                size="medium"
+                sx={{ '& .MuiPagination-ul': { justifyContent: { xs: 'center', sm: 'flex-end' } } }}
+                color="secondary"
+                showFirstButton
+                showLastButton
+                // Giá trị prop count của component Pagination là để hiển thị tổng số lượng page, công thức là lấy Tổng số lượng bản ghi chia cho số lượng bản ghi muốn hiển thị trên 1 page (ví dụ thường để 12, 24, 26, 48...vv). sau cùng là làm tròn số lên bằng hàm Math.ceil
+                count={count}
+                // Giá trị của page hiện tại đang đứng
+                page={page}
+                // Render các page item và đồng thời cũng là những cái link để chúng ta click chuyển trang
+                renderItem={(item) => (
+                  <PaginationItem
+                    component={Link}
+                    to={`/boards${searchForPage(item.page)}`}
+                    {...item}
+                  />
+                )}
+              />
+            </Box>
+          )}
+        </Box>
       </Box>
     </Container>
   )
